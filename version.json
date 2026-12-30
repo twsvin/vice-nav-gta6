@@ -1,4 +1,4 @@
 {
-  "version": "2.5",
-  "notes": "Waypoint 改為 Tiffany Blue 大頭針；升級四層路線引擎徹底修復 iOS 規劃路線；導航路線加粗放大"
+  "version": "2.5.1",
+  "notes": "修復紅隧及各香港隧道雙向 heading 防兜路；修幼導航路線至俐落比例；縮細全部地圖 Icon 至清爽大細"
 }

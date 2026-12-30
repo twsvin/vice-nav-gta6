@@ -17,17 +17,17 @@ window.ViceApi = (() => {
   ];
 
   const HK_TUNNELS = [
-    { id: 'CROSS_HARBOUR', short: '紅隧', full: '紅磡海底隧道', corridor: '過海三隧', lat: 22.2948, lng: 114.1818 },
-    { id: 'WESTERN_HARBOUR', short: '西隧', full: '西區海底隧道', corridor: '過海三隧', lat: 22.2962, lng: 114.1502 },
-    { id: 'EASTERN_HARBOUR', short: '東隧', full: '東區海底隧道', corridor: '過海三隧', lat: 22.2966, lng: 114.2228 },
-    { id: 'LION_ROCK', short: '獅隧', full: '獅子山隧道', corridor: '九龍 ↔ 新界', lat: 22.3563, lng: 114.1757 },
-    { id: 'TATES_CAIRN', short: '大老山', full: '大老山隧道', corridor: '九龍 ↔ 新界', lat: 22.3627, lng: 114.2122 },
-    { id: 'EAGLES_NEST', short: '尖山/青沙', full: '尖山隧道 (青沙公路)', corridor: '九龍 ↔ 新界', lat: 22.3561, lng: 114.1558 },
-    { id: 'SHING_MUN', short: '城門', full: '城門隧道', corridor: '九龍 ↔ 新界', lat: 22.3755, lng: 114.1518 },
-    { id: 'TKO_TUNNEL', short: '將軍澳', full: '將軍澳隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.3170, lng: 114.2484 },
-    { id: 'TKO_LAM_TIN', short: '將藍', full: '將軍澳－藍田隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.3016, lng: 114.2469 },
-    { id: 'ABERDEEN', short: '香港仔', full: '香港仔隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.2572, lng: 114.1795 },
-    { id: 'TAI_LAM', short: '大欖', full: '大欖隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.4048, lng: 114.0604 }
+    { id: 'CROSS_HARBOUR', short: '紅隧', full: '紅磡海底隧道', corridor: '過海三隧', lat: 22.2948, lng: 114.1818, axis: 175 },
+    { id: 'WESTERN_HARBOUR', short: '西隧', full: '西區海底隧道', corridor: '過海三隧', lat: 22.2962, lng: 114.1502, axis: 195 },
+    { id: 'EASTERN_HARBOUR', short: '東隧', full: '東區海底隧道', corridor: '過海三隧', lat: 22.2966, lng: 114.2228, axis: 190 },
+    { id: 'LION_ROCK', short: '獅隧', full: '獅子山隧道', corridor: '九龍 ↔ 新界', lat: 22.3563, lng: 114.1757, axis: 195 },
+    { id: 'TATES_CAIRN', short: '大老山', full: '大老山隧道', corridor: '九龍 ↔ 新界', lat: 22.3627, lng: 114.2122, axis: 170 },
+    { id: 'EAGLES_NEST', short: '尖山/青沙', full: '尖山隧道 (青沙公路)', corridor: '九龍 ↔ 新界', lat: 22.3561, lng: 114.1558, axis: 200 },
+    { id: 'SHING_MUN', short: '城門', full: '城門隧道', corridor: '九龍 ↔ 新界', lat: 22.3755, lng: 114.1518, axis: 90 },
+    { id: 'TKO_TUNNEL', short: '將軍澳', full: '將軍澳隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.3170, lng: 114.2484, axis: 105 },
+    { id: 'TKO_LAM_TIN', short: '將藍', full: '將軍澳－藍田隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.3016, lng: 114.2469, axis: 115 },
+    { id: 'ABERDEEN', short: '香港仔', full: '香港仔隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.2572, lng: 114.1795, axis: 185 },
+    { id: 'TAI_LAM', short: '大欖', full: '大欖隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.4048, lng: 114.0604, axis: 190 }
   ];
 
   const HAZARD_META = {
@@ -384,6 +384,15 @@ window.ViceApi = (() => {
     return { lat, lng };
   }
 
+  function directionalTunnelHeading(tunnel, origin, dest) {
+    const travel = bearingDegrees(origin, dest);
+    const a = tunnel.axis ?? 180;
+    const b = (a + 180) % 360;
+    const diffA = Math.abs((((travel - a) + 540) % 360) - 180);
+    const diffB = Math.abs((((travel - b) + 540) % 360) - 180);
+    return diffA <= diffB ? a : b;
+  }
+
   async function callRoutesApiV2(origin, dest, mode, settings, viaTunnel, useOptimalTraffic) {
     const body = {
       origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
@@ -396,7 +405,10 @@ window.ViceApi = (() => {
     if (viaTunnel && mode !== 'WALK') {
       body.intermediates = [{
         via: true,
-        location: { latLng: { latitude: viaTunnel.lat, longitude: viaTunnel.lng } }
+        location: {
+          latLng: { latitude: viaTunnel.lat, longitude: viaTunnel.lng },
+          heading: directionalTunnelHeading(viaTunnel, origin, dest)
+        }
       }];
     }
     if (mode !== 'WALK') {

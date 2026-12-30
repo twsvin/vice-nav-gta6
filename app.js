@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.5';
+  const APP_VERSION = '2.5.1';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -196,14 +196,14 @@
     trafficLayer = new google.maps.TrafficLayer();
     applyMapVisualSettings();
 
-    // Player White Directional Chevron Marker (enlarged 58x58 crisp for iPhone!)
+    // Player White Directional Chevron Marker (crisp balanced 46x46)
     playerMarker = new google.maps.Marker({
       map,
       position: state.displayLocation,
       icon: {
         url: Icons.getPlayerChevronUrl(0),
-        scaledSize: new google.maps.Size(58, 58),
-        anchor: new google.maps.Point(29, 29)
+        scaledSize: new google.maps.Size(46, 46),
+        anchor: new google.maps.Point(23, 23)
       },
       zIndex: 200,
       clickable: false
@@ -452,8 +452,8 @@
         lastMarkerBearing = state.displayBearing;
         playerMarker.setIcon({
           url: Icons.getPlayerChevronUrl(state.displayBearing),
-          scaledSize: new google.maps.Size(58, 58),
-          anchor: new google.maps.Point(29, 29)
+          scaledSize: new google.maps.Size(46, 46),
+          anchor: new google.maps.Point(23, 23)
         });
         // Update live compass needle smoothly
         const needle = document.getElementById('compass-needle-svg');
@@ -700,7 +700,7 @@
         }));
       }
       const effMicro = isMicro && b.type !== 'MAIN_STORY' && b.type !== 'CUSTOM_WAYPOINT' && b.type !== 'SINOPEC_STATION';
-      const sz = effMicro ? 22 : (b.type === 'CUSTOM_WAYPOINT' ? 50 : 46);
+      const sz = effMicro ? 16 : (b.type === 'CUSTOM_WAYPOINT' ? 38 : 34);
       const anchorY = (!effMicro && b.type === 'CUSTOM_WAYPOINT') ? Math.round(sz * 0.94) : (sz / 2);
       const m = new google.maps.Marker({
         map,
@@ -727,8 +727,8 @@
       position: target,
       icon: {
         url: Icons.getSelectedPinUrl(),
-        scaledSize: new google.maps.Size(56, 70),
-        anchor: new google.maps.Point(28, 70)
+        scaledSize: new google.maps.Size(42, 52),
+        anchor: new google.maps.Point(21, 52)
       },
       zIndex: 250
     });
@@ -747,18 +747,18 @@
 
     if (split > 0) {
       routePolylines.push(new google.maps.Polyline({
-        map, path: pts.slice(0, split + 1), strokeColor: '#FF3B9A', strokeOpacity: 0.28, strokeWeight: 6, zIndex: 10
+        map, path: pts.slice(0, split + 1), strokeColor: '#FF3B9A', strokeOpacity: 0.26, strokeWeight: 4.5, zIndex: 10
       }));
     }
     const activePts = pts.slice(split);
     routePolylines.push(new google.maps.Polyline({
-      map, path: activePts, strokeColor: '#FF2E93', strokeOpacity: 0.40, strokeWeight: 19, zIndex: 11
+      map, path: activePts, strokeColor: '#FF2E93', strokeOpacity: 0.30, strokeWeight: 11.5, zIndex: 11
     }));
     routePolylines.push(new google.maps.Polyline({
-      map, path: activePts, strokeColor: '#0A0C10', strokeOpacity: 0.90, strokeWeight: 12.5, zIndex: 11.5
+      map, path: activePts, strokeColor: '#0A0C10', strokeOpacity: 0.88, strokeWeight: 7.5, zIndex: 11.5
     }));
     routePolylines.push(new google.maps.Polyline({
-      map, path: activePts, strokeColor: '#FF3B9A', strokeOpacity: 1.0, strokeWeight: 9, zIndex: 12
+      map, path: activePts, strokeColor: '#FF3B9A', strokeOpacity: 1.0, strokeWeight: 5.5, zIndex: 12
     }));
 
     // Pulsing "著燈" highlights ONLY on SLOW / TRAFFIC_JAM segments (NO green when smooth!)
@@ -769,8 +769,8 @@
         if (e > s) {
           const segPts = pts.slice(s, e + 1);
           const col = seg.level === 'TRAFFIC_JAM' ? '#FF2A42' : '#FFB020';
-          const halo = new google.maps.Polyline({ map, path: segPts, strokeColor: col, strokeOpacity: 0.55, strokeWeight: 21, zIndex: 13 });
-          const core = new google.maps.Polyline({ map, path: segPts, strokeColor: col, strokeOpacity: 0.95, strokeWeight: 9.5, zIndex: 14 });
+          const halo = new google.maps.Polyline({ map, path: segPts, strokeColor: col, strokeOpacity: 0.50, strokeWeight: 13, zIndex: 13 });
+          const core = new google.maps.Polyline({ map, path: segPts, strokeColor: col, strokeOpacity: 0.95, strokeWeight: 6.0, zIndex: 14 });
           congestionPolylines.push({ halo, core });
         }
       });
@@ -785,7 +785,7 @@
       signalMarkers.push(new google.maps.Marker({
         map,
         position: sig.position,
-        icon: { url: Icons.getTrafficLightUrl(), scaledSize: new google.maps.Size(28, 32), anchor: new google.maps.Point(14, 16) },
+        icon: { url: Icons.getTrafficLightUrl(), scaledSize: new google.maps.Size(20, 24), anchor: new google.maps.Point(10, 12) },
         zIndex: 30,
         clickable: false
       }));
@@ -800,7 +800,7 @@
       const m = new google.maps.Marker({
         map,
         position: cam.position,
-        icon: { url: Icons.getCctvUrl(), scaledSize: new google.maps.Size(36, 36), anchor: new google.maps.Point(18, 18) },
+        icon: { url: Icons.getCctvUrl(), scaledSize: new google.maps.Size(26, 26), anchor: new google.maps.Point(13, 13) },
         zIndex: 35
       });
       m.addListener('click', () => openCctvModal(cam));
@@ -815,7 +815,7 @@
       const m = new google.maps.Marker({
         map,
         position: h.position,
-        icon: { url: Icons.getHazardUrl(h.type), scaledSize: new google.maps.Size(46, 46), anchor: new google.maps.Point(23, 23) },
+        icon: { url: Icons.getHazardUrl(h.type), scaledSize: new google.maps.Size(34, 34), anchor: new google.maps.Point(17, 17) },
         zIndex: 60
       });
       m.addListener('click', () => {
@@ -1055,7 +1055,7 @@
     state.hudMode = 'DRIVE_HUD';
     state.is3dView = true;
     state.isCameraFollowingUser = true;
-    state.preservedZoom = route.travelMode === 'WALK' ? 18.5 : 18.2;
+    state.preservedZoom = route.travelMode === 'WALK' ? 18.2 : 17.8;
     if (map) {
       try {
         if (typeof map.moveCamera === 'function') {
