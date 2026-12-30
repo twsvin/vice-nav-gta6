@@ -1,13 +1,13 @@
-const CACHE_NAME = 'vice-nav-vi-v2.5.7';
+const CACHE_NAME = 'vice-nav-vi-v2.5.8';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=2.5.7',
-  './hk-cctv.js?v=2.5.7',
-  './icons.js?v=2.5.7',
-  './api.js?v=2.5.7',
-  './app.js?v=2.5.7',
+  './styles.css?v=2.5.8',
+  './hk-cctv.js?v=2.5.8',
+  './icons.js?v=2.5.8',
+  './api.js?v=2.5.8',
+  './app.js?v=2.5.8',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

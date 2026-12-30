@@ -19,7 +19,7 @@
   --blue: #3b82f6;
   --safe: #34d399;
   --sinopec: #e60012;
-  --sat: env(safe-area-inset-top, 0px);
+  --sat: max(59px, env(safe-area-inset-top, 59px));
   --sab: env(safe-area-inset-bottom, 0px);
 }
 
@@ -139,11 +139,11 @@ html, body {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
 }
 
-/* Top HUD Container — positioned cleanly below iOS 26 status-bar blur zone */
+/* Top HUD Container — starts at ~105pt, 100% below iOS 26's 96pt status-bar blur cutoff */
 .top-hud {
   position: fixed;
   top: 0; left: 0; right: 0;
-  padding: calc(36px + var(--sat)) 12px 0;
+  padding: calc(46px + var(--sat)) 12px 0;
   z-index: 20;
   pointer-events: none;
 }
@@ -310,7 +310,7 @@ html, body {
 /* Left Slide-Out 10-Tab GTA 6 Index Rail */
 .index-rail {
   position: fixed;
-  top: calc(102px + var(--sat));
+  top: calc(108px + var(--sat));
   bottom: calc(18px + var(--sab));
   left: 10px;
   width: min(320px, calc(100vw - 24px));
@@ -736,7 +736,7 @@ html, body {
 }
 .seg-fill { height: 100%; }
 
-/* Modals (Layers, Settings, Tunnel, CCTV, Report, Save Name) — seated cleanly below iOS 26 top blur */
+/* Modals (Layers, Settings, Tunnel, CCTV, Report, Save Name) — top starts >= 111pt, 100% clear of iOS 26 96pt blur! */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -745,7 +745,7 @@ html, body {
   display: none;
   align-items: flex-end;
   justify-content: center;
-  padding: calc(68px + var(--sat)) 12px calc(14px + var(--sab));
+  padding: calc(52px + var(--sat)) 12px calc(16px + var(--sab));
 }
 .modal-backdrop.center { align-items: center; }
 .modal-backdrop.open { display: flex; }
@@ -753,7 +753,7 @@ html, body {
 .modal-card {
   width: 100%;
   max-width: 460px;
-  max-height: 75dvh;
+  max-height: calc(100dvh - var(--sat) - var(--sab) - 74px);
   border-radius: 18px;
   border-color: rgba(255, 59, 154, 0.78);
   display: flex;
@@ -820,7 +820,7 @@ html, body {
 /* Status Toast */
 .toast-banner {
   position: fixed;
-  top: calc(112px + var(--sat));
+  top: calc(148px + var(--sat));
   left: 50%;
   transform: translateX(-50%);
   max-width: calc(100vw - 36px);
