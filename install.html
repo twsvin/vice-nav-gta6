@@ -2,8 +2,11 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>安裝 VICE NAV VI (iOS v2.5.3)</title>
+  <title>安裝 VICE NAV VI (iOS v2.5.4)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -35,14 +38,25 @@
       margin-bottom: 14px;
     }
     .tag {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 1.4px;
       color: #ff5cb0;
       text-transform: uppercase;
     }
     h1 { margin: 6px 0 6px; font-size: 22px; font-weight: 900; }
-    .sub { font-size: 13px; color: #9aa4b5; margin-bottom: 20px; line-height: 1.5; }
+    .sub { font-size: 13px; color: #9aa4b5; margin-bottom: 14px; line-height: 1.5; }
+    .notes {
+      text-align: left;
+      background: rgba(255, 59, 154, 0.10);
+      border: 1px solid rgba(255, 59, 154, 0.40);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #f3f6fa;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
     .btn {
       display: block;
       width: 100%;
@@ -54,6 +68,19 @@
       font-size: 15px;
       text-decoration: none;
       letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .btn-outline {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: rgba(31, 37, 50, 0.85);
+      border: 1.2px solid rgba(255, 59, 154, 0.65);
+      color: #ff5cb0;
+      font-weight: 800;
+      font-size: 13.5px;
+      text-decoration: none;
       margin-bottom: 14px;
     }
     .steps {
@@ -71,15 +98,32 @@
 <body>
   <div class="card">
     <img class="app-icon" src="./icons/apple-touch-icon.png" alt="VICE NAV VI" />
-    <div class="tag">GTA 6 GPS NAVIGATION · iOS v2.5.3</div>
+    <div id="live-ver-tag" class="tag">GTA 6 GPS NAVIGATION · iOS v2.5.4</div>
     <h1>VICE NAV VI</h1>
     <div class="sub">直接下載安裝描述檔到 iPhone，免經 Safari 手動加主畫面，永久唔會過期！</div>
+    <div id="live-notes" class="notes">最新版本：v2.5.4（即時同步中...）</div>
     <a class="btn" href="./ViceNavGTA6.mobileconfig">一鍵安裝 iOS App 描述檔</a>
+    <a id="open-app-btn" class="btn-outline" href="./?v=2.5.4">已安裝？直接打開最新版 App</a>
     <div class="steps">
       <b>1.</b> 撳上面粉紅色掣 → 彈窗按 <b>「允許」</b> 下載描述檔。<br/>
       <b>2.</b> 打開 iPhone <b>設定</b> → 最頂撳 <b>「已下載描述檔」</b>（或 一般 → VPN 與裝置管理）。<br/>
-      <b>3.</b> 撳右上角 <b>「安裝」</b>，返桌面即刻見到 Vice City App Icon！
+      <b>3.</b> 撳右上角 <b>「安裝」</b>，返桌面即刻見到 Vice City App Icon！（之後喺 App 設定入面直接撳「檢查更新」就得，唔使重裝描述檔）
     </div>
   </div>
+  <script>
+    fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d || !d.version) return;
+        document.title = '安裝 VICE NAV VI (iOS v' + d.version + ')';
+        var tag = document.getElementById('live-ver-tag');
+        if (tag) tag.textContent = 'GTA 6 GPS NAVIGATION · iOS v' + d.version;
+        var notes = document.getElementById('live-notes');
+        if (notes) notes.textContent = '最新版本 v' + d.version + '：' + (d.notes || '');
+        var btn = document.getElementById('open-app-btn');
+        if (btn) btn.href = './?v=' + encodeURIComponent(d.version) + '&t=' + Date.now();
+      })
+      .catch(function() {});
+  </script>
 </body>
 </html>
