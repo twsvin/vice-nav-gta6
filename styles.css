@@ -269,15 +269,15 @@ html, body {
   z-index: 18;
 }
 .rail-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   font-weight: 900;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.8px;
   color: var(--text-primary);
 }
@@ -323,26 +323,26 @@ html, body {
 .index-rail.open { transform: translateX(0); }
 
 .index-tabs {
-  width: 52px;
+  width: 58px;
   background: rgba(11, 14, 20, 0.96);
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 8px 0;
-  gap: 4px;
+  gap: 5px;
   overflow-y: auto;
   flex-shrink: 0;
 }
 .index-tab-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 9px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   position: relative;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
   color: var(--text-secondary);
   flex-shrink: 0;

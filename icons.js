@@ -14,9 +14,9 @@ window.Gta6Icons = (() => {
       case 'SIDE_ERRAND':
         return `<text x="20" y="25" text-anchor="middle" fill="${color}" font-family="-apple-system,sans-serif" font-weight="900" font-size="16">?</text>`;
       case 'SINOPEC_STATION':
-        return `<circle cx="20" cy="20" r="8.5" fill="none" stroke="#fff" stroke-width="1.8"/><text x="20" y="24.5" text-anchor="middle" fill="#fff" font-family="-apple-system,sans-serif" font-weight="900" font-size="12.5">S</text>`;
       case 'GAS_STATION':
-        return `<rect x="14" y="13" width="9" height="14" rx="1.6" fill="${color}"/><path d="M23 17h3.5v6h-2" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>`;
+        // Authentic GTA 6 crisp white fuel pump silhouette for ALL gas stations (including Sinopec)
+        return `<rect x="13.5" y="11.8" width="9.8" height="16.2" rx="1.8" fill="${color}"/><rect x="15.2" y="13.8" width="6.4" height="5.2" rx="1" fill="#171C26"/><path d="M23.3 16.5h3.6v7.2h-2.2" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
       case 'MOD_SHOP':
         return `<circle cx="20" cy="20" r="8" fill="none" stroke="${color}" stroke-width="1.8" stroke-dasharray="3 2"/><rect x="14.5" y="18.5" width="11" height="4.5" rx="1.2" fill="${color}"/><path d="M16 18.5l1.5-3h5l1.5 3z" fill="${color}"/>`;
       case 'BARBERSHOP':
@@ -55,7 +55,9 @@ window.Gta6Icons = (() => {
       case 'POLICE_VCPD': return { bg: '#121826', rim: '#3B82F6', glyph: '#60A5FA' };
       case 'HOSPITAL': return { bg: '#1A1419', rim: '#F87171', glyph: '#F87171' };
       case 'NIGHTLIFE_CLUB': return { bg: '#191326', rim: '#C084FC', glyph: '#F472B6' };
-      case 'SINOPEC_STATION': return { bg: '#E60012', rim: '#FFFFFF', glyph: '#FFFFFF' };
+      case 'SINOPEC_STATION':
+      case 'GAS_STATION':
+        return { bg: '#171C26', rim: '#FFFFFF', glyph: '#FFFFFF' };
       case 'CUSTOM_WAYPOINT': return { bg: '#0A0C10', rim: '#FF3B9A', glyph: '#FF3B9A' };
       default: return { bg: '#171C26', rim: '#D9E0EC', glyph: '#F5F8FC' };
     }

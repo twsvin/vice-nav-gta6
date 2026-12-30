@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.0';
+  const APP_VERSION = '2.1';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -176,14 +176,14 @@
     trafficLayer = new google.maps.TrafficLayer();
     applyMapVisualSettings();
 
-    // Player White Directional Chevron Marker (updated at 60fps!)
+    // Player White Directional Chevron Marker (enlarged 58x58 crisp for iPhone!)
     playerMarker = new google.maps.Marker({
       map,
       position: state.displayLocation,
       icon: {
         url: Icons.getPlayerChevronUrl(0),
-        scaledSize: new google.maps.Size(46, 46),
-        anchor: new google.maps.Point(23, 23)
+        scaledSize: new google.maps.Size(58, 58),
+        anchor: new google.maps.Point(29, 29)
       },
       zIndex: 200,
       clickable: false
@@ -299,8 +299,8 @@
         lastMarkerBearing = state.displayBearing;
         playerMarker.setIcon({
           url: Icons.getPlayerChevronUrl(state.displayBearing),
-          scaledSize: new google.maps.Size(46, 46),
-          anchor: new google.maps.Point(23, 23)
+          scaledSize: new google.maps.Size(58, 58),
+          anchor: new google.maps.Point(29, 29)
         });
         // Update live compass needle smoothly
         const needle = document.getElementById('compass-needle-svg');
@@ -480,7 +480,7 @@
         }));
       }
       const effMicro = isMicro && b.type !== 'MAIN_STORY' && b.type !== 'CUSTOM_WAYPOINT' && b.type !== 'SINOPEC_STATION';
-      const sz = effMicro ? 16 : 36;
+      const sz = effMicro ? 22 : 46;
       const m = new google.maps.Marker({
         map,
         position: b.position,
@@ -506,8 +506,8 @@
       position: target,
       icon: {
         url: Icons.getSelectedPinUrl(),
-        scaledSize: new google.maps.Size(44, 55),
-        anchor: new google.maps.Point(22, 55)
+        scaledSize: new google.maps.Size(56, 70),
+        anchor: new google.maps.Point(28, 70)
       },
       zIndex: 250
     });
@@ -561,7 +561,7 @@
       signalMarkers.push(new google.maps.Marker({
         map,
         position: sig.position,
-        icon: { url: Icons.getTrafficLightUrl(), scaledSize: new google.maps.Size(20, 24), anchor: new google.maps.Point(10, 12) },
+        icon: { url: Icons.getTrafficLightUrl(), scaledSize: new google.maps.Size(28, 32), anchor: new google.maps.Point(14, 16) },
         zIndex: 30,
         clickable: false
       }));
@@ -576,7 +576,7 @@
       const m = new google.maps.Marker({
         map,
         position: cam.position,
-        icon: { url: Icons.getCctvUrl(), scaledSize: new google.maps.Size(26, 26), anchor: new google.maps.Point(13, 13) },
+        icon: { url: Icons.getCctvUrl(), scaledSize: new google.maps.Size(36, 36), anchor: new google.maps.Point(18, 18) },
         zIndex: 35
       });
       m.addListener('click', () => openCctvModal(cam));
@@ -591,7 +591,7 @@
       const m = new google.maps.Marker({
         map,
         position: h.position,
-        icon: { url: Icons.getHazardUrl(h.type), scaledSize: new google.maps.Size(36, 36), anchor: new google.maps.Point(18, 18) },
+        icon: { url: Icons.getHazardUrl(h.type), scaledSize: new google.maps.Size(46, 46), anchor: new google.maps.Point(23, 23) },
         zIndex: 60
       });
       m.addListener('click', () => {
@@ -1225,9 +1225,9 @@
           const isAct = state.selectedTab === t.id;
           const hasNew = state.blips.some(b => b.tab === t.id && b.isNew);
           const cnt = state.blips.filter(b => b.tab === t.id).length;
-          const col = isAct ? '#FF5CB0' : (t.id === 'SINOPEC' ? '#E60012' : (cnt > 0 ? '#F3F6FA' : '#687285'));
+          const col = isAct ? '#FF5CB0' : (t.id === 'SINOPEC' ? '#FFFFFF' : (cnt > 0 ? '#F3F6FA' : '#687285'));
           return `<div class="index-tab-btn ${isAct ? 'active' : ''}" data-tab="${t.id}">
-            ${Icons.uiGlyphHtml(t.blip, col, 18)}
+            ${Icons.uiGlyphHtml(t.blip, col, 23)}
             ${hasNew ? '<span class="orange-dia"></span>' : ''}
           </div>`;
         }).join('')}
@@ -1246,8 +1246,8 @@
             const pal = Icons.getBlipPalette(b.type);
             const canEdit = b.id.startsWith('saved_');
             return `<div class="index-row" data-blip-idx="${i}">
-              <div class="index-badge" style="background:${pal.bg};border-color:${pal.rim}">
-                ${Icons.uiGlyphHtml(b.type, pal.glyph, 16)}
+              <div class="index-badge" style="width:34px;height:34px;background:${pal.bg};border-color:${pal.rim}">
+                ${Icons.uiGlyphHtml(b.type, pal.glyph, 20)}
               </div>
               <div style="flex:1;min-width:0">
                 <div class="title-md" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(b.title)}</div>
@@ -1306,25 +1306,25 @@
 
     el.innerHTML = `
       <div id="rail-layers" class="rail-btn glass-soft">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 13 12 18 21 13"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 13 12 18 21 13"/></svg>
       </div>
       <div id="rail-recenter" class="rail-btn glass-soft ${state.isCameraFollowingUser ? 'pink-active' : ''}">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FF5CB0" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="#FF5CB0"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#FF5CB0" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="#FF5CB0"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
       </div>
       ${!navMode ? `
         <div id="rail-sv" class="rail-btn glass-soft" style="border-color:rgba(255,59,154,0.6)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2.8" fill="#FACC15"/><path d="M8.5 10.5h7l-1.2 6h-4.6z" fill="#FACC15"/><ellipse cx="12" cy="18.5" rx="7.5" ry="2.6" stroke="#FACC15" stroke-width="1.8"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2.8" fill="#FACC15"/><path d="M8.5 10.5h7l-1.2 6h-4.6z" fill="#FACC15"/><ellipse cx="12" cy="18.5" rx="7.5" ry="2.6" stroke="#FACC15" stroke-width="1.8"/></svg>
         </div>` : ''}
       <div id="rail-hazard" class="rail-btn hazard-btn">!</div>
       <div id="rail-compass" class="rail-btn glass-soft compass-btn ${compassActive ? 'pink-active' : ''}">
-        <svg id="compass-needle-svg" width="20" height="20" viewBox="0 0 24 24" style="transform:rotate(${-state.displayBearing}deg)">
-          <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+        <svg id="compass-needle-svg" width="24" height="24" viewBox="0 0 24 24" style="transform:rotate(${-state.displayBearing}deg)">
+          <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.6"/>
           <polygon points="12,3 15,12 9,12" fill="#FF3B4F"/>
           <polygon points="12,21 15,12 9,12" fill="#D8E0EC"/>
         </svg>
         <span id="compass-dir-label">${Api.cardinal(state.displayBearing).split(' ')[0]}</span>
       </div>
-      <div id="rail-3d" class="rail-btn glass-soft ${state.is3dView ? 'solid-pink' : ''}" style="height:34px;color:${state.is3dView ? '#0A0C10' : '#FF5CB0'}">${state.is3dView ? '3D' : '2D'}</div>
+      <div id="rail-3d" class="rail-btn glass-soft ${state.is3dView ? 'solid-pink' : ''}" style="height:38px;color:${state.is3dView ? '#0A0C10' : '#FF5CB0'}">${state.is3dView ? '3D' : '2D'}</div>
     `;
 
     document.getElementById('rail-layers')?.addEventListener('click', openLayersModal);
@@ -1964,7 +1964,7 @@
       { type: 'SAFEHOUSE', label: '屋企/安全屋', col: '#34D399' },
       { type: 'MAIN_STORY', label: '常用目標', col: '#FF3B9A' },
       { type: 'MOD_SHOP', label: '停車場/車房', col: '#38BDF8' },
-      { type: 'SINOPEC_STATION', label: '中石化', col: '#E60012' },
+      { type: 'SINOPEC_STATION', label: '中石化油站', col: '#FFFFFF' },
       { type: 'FOOD_DINER', label: '美食/餐廳', col: '#FACC15' },
       { type: 'COLLECTIBLE', label: '打卡收藏', col: '#A855F7' }
     ];
