@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.4';
+  const APP_VERSION = '2.5';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -121,13 +121,13 @@
   // ---------------------------------------------------------------------------
   // Toast & Persistence Helpers
   // ---------------------------------------------------------------------------
-  function showToast(msg) {
+  function showToast(msg, durationMs = 3400) {
     const el = document.getElementById('toast-banner');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), durationMs);
   }
 
   function persistSettings() {
@@ -700,14 +700,15 @@
         }));
       }
       const effMicro = isMicro && b.type !== 'MAIN_STORY' && b.type !== 'CUSTOM_WAYPOINT' && b.type !== 'SINOPEC_STATION';
-      const sz = effMicro ? 22 : 46;
+      const sz = effMicro ? 22 : (b.type === 'CUSTOM_WAYPOINT' ? 50 : 46);
+      const anchorY = (!effMicro && b.type === 'CUSTOM_WAYPOINT') ? Math.round(sz * 0.94) : (sz / 2);
       const m = new google.maps.Marker({
         map,
         position: b.position,
         icon: {
           url: Icons.getBlipMarkerUrl(b, isMicro),
           scaledSize: new google.maps.Size(sz, sz),
-          anchor: new google.maps.Point(sz / 2, sz / 2)
+          anchor: new google.maps.Point(sz / 2, anchorY)
         },
         zIndex: b.type === 'CUSTOM_WAYPOINT' ? 40 : 20
       });
@@ -751,10 +752,13 @@
     }
     const activePts = pts.slice(split);
     routePolylines.push(new google.maps.Polyline({
-      map, path: activePts, strokeColor: '#FF2E93', strokeOpacity: 0.36, strokeWeight: 14, zIndex: 11
+      map, path: activePts, strokeColor: '#FF2E93', strokeOpacity: 0.40, strokeWeight: 19, zIndex: 11
     }));
     routePolylines.push(new google.maps.Polyline({
-      map, path: activePts, strokeColor: '#FF3B9A', strokeOpacity: 1.0, strokeWeight: 6, zIndex: 12
+      map, path: activePts, strokeColor: '#0A0C10', strokeOpacity: 0.90, strokeWeight: 12.5, zIndex: 11.5
+    }));
+    routePolylines.push(new google.maps.Polyline({
+      map, path: activePts, strokeColor: '#FF3B9A', strokeOpacity: 1.0, strokeWeight: 9, zIndex: 12
     }));
 
     // Pulsing "著燈" highlights ONLY on SLOW / TRAFFIC_JAM segments (NO green when smooth!)
@@ -765,8 +769,8 @@
         if (e > s) {
           const segPts = pts.slice(s, e + 1);
           const col = seg.level === 'TRAFFIC_JAM' ? '#FF2A42' : '#FFB020';
-          const halo = new google.maps.Polyline({ map, path: segPts, strokeColor: col, strokeOpacity: 0.5, strokeWeight: 17, zIndex: 13 });
-          const core = new google.maps.Polyline({ map, path: segPts, strokeColor: col, strokeOpacity: 0.95, strokeWeight: 6.5, zIndex: 14 });
+          const halo = new google.maps.Polyline({ map, path: segPts, strokeColor: col, strokeOpacity: 0.55, strokeWeight: 21, zIndex: 13 });
+          const core = new google.maps.Polyline({ map, path: segPts, strokeColor: col, strokeOpacity: 0.95, strokeWeight: 9.5, zIndex: 14 });
           congestionPolylines.push({ halo, core });
         }
       });
@@ -1012,34 +1016,35 @@
         state.hudMode = 'PAUSE_MAP';
         state.is3dView = false;
         state.isCameraFollowingUser = false;
-        fitRouteBounds(route.polylinePoints);
+        try { fitRouteBounds(route.polylinePoints); } catch {}
       } else {
-        enterDedicatedNavCamera(route);
+        try { enterDedicatedNavCamera(route); } catch {}
         if (route.steps[0]) {
-          Api.resetVoice();
-          speakTurn(route.steps[0], route.steps[0].distanceMeters);
+          try { Api.resetVoice(); speakTurn(route.steps[0], route.steps[0].distanceMeters); } catch {}
         }
       }
 
-      syncAllMapLayers();
-      updateProximityHazardCheck(state.userLocation);
-      manageWakeLock();
+      try { syncAllMapLayers(); } catch {}
+      try { updateProximityHazardCheck(state.userLocation); } catch {}
+      try { manageWakeLock(); } catch {}
       renderAllUi();
 
       // Background load real OSM traffic lights + route HK CCTVs
-      state.nearbyCctv = Api.findNearestHkCameras(state.userLocation, route.polylinePoints);
-      syncCctvMarkers();
-      const signals = await Api.fetchTrafficLightsAlongRoute(route.polylinePoints);
-      if (state.activeRoute === route) {
-        state.routeTrafficLights = signals;
-        updateTrafficLightStatus(state.userLocation);
-        syncSignalMarkers();
-        renderTopHud();
-        if (state.isRoutePreviewMode) renderBottomDock();
-      }
+      try {
+        state.nearbyCctv = Api.findNearestHkCameras(state.userLocation, route.polylinePoints);
+        syncCctvMarkers();
+        const signals = await Api.fetchTrafficLightsAlongRoute(route.polylinePoints);
+        if (state.activeRoute === route) {
+          state.routeTrafficLights = signals;
+          updateTrafficLightStatus(state.userLocation);
+          syncSignalMarkers();
+          renderTopHud();
+          if (state.isRoutePreviewMode) renderBottomDock();
+        }
+      } catch {}
     } catch (e) {
       state.isRouting = false;
-      showToast(e.message || '路線規劃失敗');
+      showToast(e?.message || '路線規劃失敗', 6500);
       renderBottomDock();
     }
   }
@@ -1050,20 +1055,25 @@
     state.hudMode = 'DRIVE_HUD';
     state.is3dView = true;
     state.isCameraFollowingUser = true;
-    state.preservedZoom = route.travelMode === 'WALK' ? 18.0 : 17.5;
+    state.preservedZoom = route.travelMode === 'WALK' ? 18.5 : 18.2;
     if (map) {
-      if (typeof map.moveCamera === 'function') {
-        map.moveCamera({
-          center: state.displayLocation,
-          zoom: state.preservedZoom,
-          tilt: 60,
-          heading: state.settings.headingUpNavigation ? state.displayBearing : 0
-        });
-      } else {
+      try {
+        if (typeof map.moveCamera === 'function') {
+          map.moveCamera({
+            center: state.displayLocation,
+            zoom: state.preservedZoom,
+            tilt: 60,
+            heading: state.settings.headingUpNavigation ? state.displayBearing : 0
+          });
+        } else {
+          map.setCenter(state.displayLocation);
+          map.setZoom(state.preservedZoom);
+          if (typeof map.setTilt === 'function') map.setTilt(60);
+          if (state.settings.headingUpNavigation && typeof map.setHeading === 'function') map.setHeading(state.displayBearing);
+        }
+      } catch {
         map.setCenter(state.displayLocation);
         map.setZoom(state.preservedZoom);
-        if (typeof map.setTilt === 'function') map.setTilt(60);
-        if (state.settings.headingUpNavigation && typeof map.setHeading === 'function') map.setHeading(state.displayBearing);
       }
       const mapEl = document.getElementById('map');
       if (mapEl) mapEl.classList.toggle('map-3d-fallback', !isVectorMapActive());
@@ -1076,12 +1086,14 @@
     const bounds = new google.maps.LatLngBounds();
     bounds.extend(state.displayLocation);
     pts.forEach(p => bounds.extend(p));
-    if (typeof map.moveCamera === 'function') {
-      map.moveCamera({ tilt: 0, heading: 0 });
-    } else {
-      if (typeof map.setTilt === 'function') map.setTilt(0);
-      if (typeof map.setHeading === 'function') map.setHeading(0);
-    }
+    try {
+      if (typeof map.moveCamera === 'function') {
+        map.moveCamera({ center: map.getCenter() || state.displayLocation, tilt: 0, heading: 0 });
+      } else {
+        if (typeof map.setTilt === 'function') map.setTilt(0);
+        if (typeof map.setHeading === 'function') map.setHeading(0);
+      }
+    } catch {}
     map.fitBounds(bounds, { top: 90, bottom: 280, left: 40, right: 40 });
   }
 

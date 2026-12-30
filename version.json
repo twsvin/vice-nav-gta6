@@ -1,4 +1,4 @@
 {
-  "version": "2.4",
-  "notes": "新增 App 內「檢查更新／立即更新」熱更新掣，毋須手動重開即可直接更新至最新版本"
+  "version": "2.5",
+  "notes": "Waypoint 改為 Tiffany Blue 大頭針；升級四層路線引擎徹底修復 iOS 規劃路線；導航路線加粗放大"
 }

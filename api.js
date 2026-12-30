@@ -376,6 +376,14 @@ window.ViceApi = (() => {
     return out;
   }
 
+  function toPlainLatLng(p) {
+    if (!p) return null;
+    const lat = typeof p.lat === 'function' ? Number(p.lat()) : Number(p.lat ?? p.latitude);
+    const lng = typeof p.lng === 'function' ? Number(p.lng()) : Number(p.lng ?? p.longitude);
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    return { lat, lng };
+  }
+
   async function callRoutesApiV2(origin, dest, mode, settings, viaTunnel, useOptimalTraffic) {
     const body = {
       origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
@@ -411,20 +419,85 @@ window.ViceApi = (() => {
       'routes.legs.steps.navigationInstruction'
     ].join(',');
 
-    const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+    // Pass key & fields in query string (avoids custom X-Goog-* headers that can trip iOS WebClip CORS preflight!)
+    const url = `https://routes.googleapis.com/directions/v2:computeRoutes?key=${encodeURIComponent(getApiKey())}&fields=${encodeURIComponent(mask)}`;
+    const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Goog-Api-Key': getApiKey(),
-        'X-Goog-FieldMask': mask
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
-    const data = await res.json();
-    if (data.error) throw new Error(`Routes API: ${data.error.message}`);
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch { throw new Error(`Routes HTTP ${res.status}`); }
+    if (data.error) throw new Error(`Routes API: ${data.error.message || res.status}`);
     const r = data.routes?.[0];
     if (!r) throw new Error('Routes API 搵唔到可行路線');
     return r;
+  }
+
+  async function callMapsJsRoutesLibrary(origin, dest, destName, mode, settings, viaTunnel) {
+    if (!window.google?.maps?.importLibrary) {
+      throw new Error('Maps JS importLibrary 未就緒');
+    }
+    const { Route } = await google.maps.importLibrary('routes');
+    if (!Route || typeof Route.computeRoutes !== 'function') {
+      throw new Error('Route.computeRoutes 不可用');
+    }
+    const gmMode = mode === 'WALK' ? 'WALKING' : (mode === 'TWO_WHEELER' ? 'TWO_WHEELER' : 'DRIVING');
+    const req = {
+      origin: { lat: origin.lat, lng: origin.lng },
+      destination: { lat: dest.lat, lng: dest.lng },
+      travelMode: gmMode,
+      fields: ['path', 'distanceMeters', 'durationMillis', 'legs', 'speedPaths']
+    };
+    if (viaTunnel && mode !== 'WALK') {
+      req.intermediates = [{ location: { lat: viaTunnel.lat, lng: viaTunnel.lng }, via: true }];
+    }
+    const { routes } = await Route.computeRoutes(req);
+    const r = routes?.[0];
+    if (!r) throw new Error('Maps JS Routes 搵唔到可行路線');
+
+    const polylinePoints = (r.path || []).map(p => toPlainLatLng(p)).filter(Boolean);
+    const totalDistanceMeters = Number(r.distanceMeters || 0);
+    const totalDurationSeconds = Math.round(Number(r.durationMillis || 0) / 1000);
+    const summary = 'VICE EXPRESSWAY';
+    const steps = [];
+    for (const leg of (r.legs || [])) {
+      for (const st of (leg.steps || [])) {
+        const instr = String(st.instructions || st.navigationInstruction?.instructions || '沿路線繼續前行').replace(/<[^>]+>/g, ' ').trim();
+        const man = parseManeuver(st.maneuver || st.navigationInstruction?.maneuver || '', instr);
+        steps.push({
+          instructionText: instr,
+          roadName: summary,
+          distanceMeters: Number(st.distanceMeters || 0),
+          maneuver: man,
+          startLocation: toPlainLatLng(st.startLocation) || origin,
+          endLocation: toPlainLatLng(st.endLocation) || dest,
+          lanes: buildLanes(man)
+        });
+      }
+    }
+    steps.push({
+      instructionText: `到達目的地：${destName}`,
+      roadName: destName.toUpperCase(),
+      distanceMeters: 0,
+      maneuver: 'ARRIVE',
+      startLocation: dest,
+      endLocation: dest,
+      lanes: [{ a: 'ARRIVE', r: true }]
+    });
+    return {
+      destinationName: destName,
+      destinationPosition: dest,
+      travelMode: mode,
+      viaTunnel,
+      totalDistanceMeters,
+      totalDurationSeconds,
+      summaryRoad: (viaTunnel ? `${viaTunnel.short} · ${summary}` : summary).toUpperCase(),
+      polylinePoints: polylinePoints.length >= 2 ? polylinePoints : [origin, dest],
+      trafficSegments: [],
+      steps
+    };
   }
 
   function callJsDirectionsFallback(origin, dest, destName, mode, settings, viaTunnel) {
@@ -448,7 +521,7 @@ window.ViceApi = (() => {
       }
       svc.route(req, (result, status) => {
         if (status !== 'OK' || !result?.routes?.[0]) {
-          reject(new Error(`路線規劃失敗 (${status})`));
+          reject(new Error(`DirectionsService (${status})`));
           return;
         }
         const r = result.routes[0];
@@ -496,27 +569,37 @@ window.ViceApi = (() => {
     });
   }
 
-  async function fetchDirections(origin, dest, destName, settings, modeOverride = null, viaTunnel = null) {
+  async function fetchDirections(rawOrigin, rawDest, destName, settings, modeOverride = null, viaTunnel = null) {
+    const origin = toPlainLatLng(rawOrigin);
+    const dest = toPlainLatLng(rawDest);
+    if (!origin || !dest) throw new Error('起點或目的地座標無效');
     const mode = modeOverride || settings.travelMode || 'DRIVE';
     let r = null;
-    let lastErr = null;
+    const errs = [];
 
-    // Tier 1: Routes API v2 with TRAFFIC_AWARE_OPTIMAL + TRAFFIC_ON_POLYLINE
+    // Tier 1: Routes API v2 via query params (zero custom CORS headers!) with TRAFFIC_AWARE_OPTIMAL + TRAFFIC_ON_POLYLINE
     try {
       r = await callRoutesApiV2(origin, dest, mode, settings, viaTunnel, true);
     } catch (e1) {
-      lastErr = e1;
-      // Tier 2: Retry Routes API v2 with TRAFFIC_AWARE (and DRIVE fallback if TWO_WHEELER fails)
+      errs.push(`R1:${e1?.message || e1}`);
+      // Tier 2: Retry Routes API v2 with TRAFFIC_AWARE (DRIVE fallback & drop via if needed)
       try {
         const retryMode = mode === 'TWO_WHEELER' ? 'DRIVE' : mode;
-        r = await callRoutesApiV2(origin, dest, retryMode, settings, viaTunnel, false);
+        r = await callRoutesApiV2(origin, dest, retryMode, settings, null, false);
       } catch (e2) {
-        lastErr = e2;
-        // Tier 3: Native Google Maps JS DirectionsService fallback (100% iOS Safari/WebClip safe)
+        errs.push(`R2:${e2?.message || e2}`);
+        // Tier 3: Official Google Maps JS SDK Route.computeRoutes (100% native SDK transport, zero CORS!)
         try {
-          return await callJsDirectionsFallback(origin, dest, destName, mode, settings, viaTunnel);
+          return await callMapsJsRoutesLibrary(origin, dest, destName, mode, settings, viaTunnel);
         } catch (e3) {
-          throw new Error(e1?.message || e3?.message || '路線規劃失敗');
+          errs.push(`R3:${e3?.message || e3}`);
+          // Tier 4: Legacy Google Maps JS SDK DirectionsService fallback
+          try {
+            return await callJsDirectionsFallback(origin, dest, destName, mode, settings, viaTunnel);
+          } catch (e4) {
+            errs.push(`R4:${e4?.message || e4}`);
+            throw new Error(`路線規劃失敗 [${errs.join(' | ')}]`);
+          }
         }
       }
     }

@@ -49,7 +49,7 @@ window.Gta6Icons = (() => {
       case 'SINOPEC_STATION':
       case 'GAS_STATION':
         return { bg: '#171C26', rim: '#FFFFFF', glyph: '#FFFFFF' };
-      case 'CUSTOM_WAYPOINT': return { bg: '#0A0C10', rim: '#FF3B9A', glyph: '#FF3B9A' };
+      case 'CUSTOM_WAYPOINT': return { bg: '#0A0C10', rim: '#3AE0D6', glyph: '#3AE0D6' };
       default: return { bg: '#171C26', rim: '#D9E0EC', glyph: '#F5F8FC' };
     }
   }

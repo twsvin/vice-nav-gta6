@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vice-nav-vi-v2.4';
+const CACHE_NAME = 'vice-nav-vi-v2.5';
 const SHELL_ASSETS = [
   './',
   './index.html',
