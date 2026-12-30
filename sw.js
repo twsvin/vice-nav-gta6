@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vice-nav-vi-v2.1.1';
+const CACHE_NAME = 'vice-nav-vi-v2.2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,31 @@ const SHELL_ASSETS = [
   './app.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/blips/main_story.png',
+  './icons/blips/optional_story.png',
+  './icons/blips/side_errand.png',
+  './icons/blips/transit_cab.png',
+  './icons/blips/hospital.png',
+  './icons/blips/mod_shop.png',
+  './icons/blips/gas_station.png',
+  './icons/blips/sinopec_station.png',
+  './icons/blips/barbershop.png',
+  './icons/blips/clothing_retail.png',
+  './icons/blips/food_diner.png',
+  './icons/blips/nightlife_club.png',
+  './icons/blips/ammu_nation.png',
+  './icons/blips/police_vcpd.png',
+  './icons/blips/safehouse.png',
+  './icons/blips/collectible.png',
+  './icons/blips/custom_waypoint.png',
+  './icons/blips/cctv.png',
+  './icons/blips/haz_police.png',
+  './icons/blips/haz_jam.png',
+  './icons/blips/haz_roadworks.png',
+  './icons/blips/haz_accident.png',
+  './icons/blips/search.png',
+  './icons/blips/garage.png'
 ];
 
 self.addEventListener('install', (event) => {

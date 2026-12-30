@@ -1,49 +1,40 @@
-// Authentic GTA 6 Custom SVG Map Marker & UI Icon Factory
+// Authentic GTA 6 Official Sprite Map Marker & UI Icon Factory (v2.2)
 window.Gta6Icons = (() => {
   const iconCache = new Map();
+
+  const BLIP_SPRITES = {
+    MAIN_STORY: './icons/blips/main_story.png',
+    OPTIONAL_STORY: './icons/blips/optional_story.png',
+    SIDE_ERRAND: './icons/blips/side_errand.png',
+    TRANSIT_CAB: './icons/blips/transit_cab.png',
+    HOSPITAL: './icons/blips/hospital.png',
+    MOD_SHOP: './icons/blips/mod_shop.png',
+    GAS_STATION: './icons/blips/gas_station.png',
+    SINOPEC_STATION: './icons/blips/sinopec_station.png',
+    BARBERSHOP: './icons/blips/barbershop.png',
+    CLOTHING_RETAIL: './icons/blips/clothing_retail.png',
+    FOOD_DINER: './icons/blips/food_diner.png',
+    NIGHTLIFE_CLUB: './icons/blips/nightlife_club.png',
+    AMMU_NATION: './icons/blips/ammu_nation.png',
+    POLICE_VCPD: './icons/blips/police_vcpd.png',
+    SAFEHOUSE: './icons/blips/safehouse.png',
+    COLLECTIBLE: './icons/blips/collectible.png',
+    CUSTOM_WAYPOINT: './icons/blips/custom_waypoint.png'
+  };
+
+  const HAZARD_SPRITES = {
+    POLICE: './icons/blips/haz_police.png',
+    TRAFFIC_JAM: './icons/blips/haz_jam.png',
+    ROADWORKS: './icons/blips/haz_roadworks.png',
+    ACCIDENT: './icons/blips/haz_accident.png'
+  };
 
   function svgDataUrl(svg) {
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
   }
 
-  function blipGlyphSvg(type, color, letter = 'V') {
-    switch (type) {
-      case 'MAIN_STORY':
-      case 'OPTIONAL_STORY':
-        return `<text x="20" y="25" text-anchor="middle" fill="${color}" font-family="-apple-system,sans-serif" font-weight="900" font-size="15">${(letter || 'V').slice(0, 1).toUpperCase()}</text>`;
-      case 'SIDE_ERRAND':
-        return `<text x="20" y="25" text-anchor="middle" fill="${color}" font-family="-apple-system,sans-serif" font-weight="900" font-size="16">?</text>`;
-      case 'SINOPEC_STATION':
-      case 'GAS_STATION':
-        // Authentic GTA 6 crisp white fuel pump silhouette for ALL gas stations (including Sinopec)
-        return `<rect x="13.5" y="11.8" width="9.8" height="16.2" rx="1.8" fill="${color}"/><rect x="15.2" y="13.8" width="6.4" height="5.2" rx="1" fill="#171C26"/><path d="M23.3 16.5h3.6v7.2h-2.2" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
-      case 'MOD_SHOP':
-        return `<circle cx="20" cy="20" r="8" fill="none" stroke="${color}" stroke-width="1.8" stroke-dasharray="3 2"/><rect x="14.5" y="18.5" width="11" height="4.5" rx="1.2" fill="${color}"/><path d="M16 18.5l1.5-3h5l1.5 3z" fill="${color}"/>`;
-      case 'BARBERSHOP':
-        return `<path d="M14 14l11 10M26 14L15 24" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="25.5" r="2.4" fill="none" stroke="${color}" stroke-width="1.6"/><circle cx="25" cy="25.5" r="2.4" fill="none" stroke="${color}" stroke-width="1.6"/>`;
-      case 'CLOTHING_RETAIL':
-        return `<path d="M16 13h8l4 3.5-2 3-1.8-1.4V27h-8.4v-8.9L14 19.5l-2-3z" fill="${color}"/>`;
-      case 'FOOD_DINER':
-        return `<path d="M13 19a7 5 0 0 1 14 0z" fill="${color}"/><line x1="12.5" y1="21.5" x2="27.5" y2="21.5" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/><rect x="13.5" y="23.5" width="13" height="3.2" rx="1.5" fill="${color}"/>`;
-      case 'NIGHTLIFE_CLUB':
-        return `<path d="M13 14h14l-7 7.5z" fill="${color}"/><path d="M20 21v5.5M16 26.5h8" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>`;
-      case 'HOSPITAL':
-        return `<rect x="18" y="13" width="4" height="14" fill="${color}"/><rect x="13" y="18" width="14" height="4" fill="${color}"/>`;
-      case 'POLICE_VCPD':
-        return `<path d="M20 12l6.5 3.2-1 6.5L20 27.5l-5.5-5.8-1-6.5z" fill="${color}"/>`;
-      case 'AMMU_NATION':
-        return `<path d="M12 16h16v3.5h-9l-2.5 7h-3.6l2-7H12z" fill="${color}"/>`;
-      case 'SAFEHOUSE':
-        return `<path d="M20 12l8 7h-2.5v7.5h-11V19H12z" fill="${color}"/>`;
-      case 'TRANSIT_CAB':
-        return `<rect x="13.5" y="16" width="13" height="9" rx="2" fill="${color}"/><rect x="17" y="13.2" width="6" height="2.8" fill="${color}"/>`;
-      case 'COLLECTIBLE':
-        return `<path d="M20 12l6.5 8-6.5 8-6.5-8z" fill="${color}"/>`;
-      case 'CUSTOM_WAYPOINT':
-        return `<circle cx="20" cy="20" r="6" fill="none" stroke="${color}" stroke-width="2"/><path d="M20 10.5v4.5M20 25v4.5M10.5 20h4.5M25 20h4.5" stroke="${color}" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="2.2" fill="${color}"/>`;
-      default:
-        return `<circle cx="20" cy="20" r="5" fill="${color}"/>`;
-    }
+  function getSpriteUrl(type) {
+    return BLIP_SPRITES[type] || BLIP_SPRITES.CUSTOM_WAYPOINT;
   }
 
   function getBlipPalette(type) {
@@ -65,26 +56,14 @@ window.Gta6Icons = (() => {
 
   function getBlipMarkerUrl(blip, isMicro) {
     const effMicro = isMicro && blip.type !== 'MAIN_STORY' && blip.type !== 'CUSTOM_WAYPOINT' && blip.type !== 'SINOPEC_STATION';
-    const key = `${blip.type}_${blip.letterBadge || ''}_${!!blip.isNew}_${!!blip.isTimeSensitive}_${effMicro}`;
-    if (iconCache.has(key)) return iconCache.get(key);
-
-    let url;
-    const pal = getBlipPalette(blip.type);
-    if (effMicro) {
-      const dot = pal.bg === '#171C26' ? '#E5E9F0' : (pal.rim === '#0B0D12' ? pal.bg : pal.rim);
-      url = svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#0A0D12"/><circle cx="8" cy="8" r="4" fill="${dot}"/></svg>`);
-    } else {
-      const newBadge = blip.isNew ? `<path d="M31 4l4 4-4 4-4-4z" fill="#FF7A1A" stroke="#0A0C10" stroke-width="1.4"/>` : '';
-      const timerBadge = blip.isTimeSensitive ? `<circle cx="31" cy="31" r="5" fill="#0E1117" stroke="#FACC15" stroke-width="1.2"/><path d="M29 29h4l-2 2 2 2h-4l2-2z" fill="#FACC15"/>` : '';
-      url = svgDataUrl(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">` +
-        `<circle cx="20" cy="21" r="15" fill="rgba(0,0,0,0.5)"/>` +
-        `<circle cx="20" cy="20" r="14" fill="${pal.bg}" stroke="${pal.rim}" stroke-width="2.2"/>` +
-        blipGlyphSvg(blip.type, pal.glyph, blip.letterBadge) +
-        newBadge + timerBadge +
-        `</svg>`
-      );
+    if (!effMicro) {
+      return getSpriteUrl(blip.type);
     }
+    const key = `MICRO_${blip.type}`;
+    if (iconCache.has(key)) return iconCache.get(key);
+    const pal = getBlipPalette(blip.type);
+    const dot = pal.bg === '#171C26' ? '#E5E9F0' : (pal.rim === '#0B0D12' ? pal.bg : pal.rim);
+    const url = svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#0A0D12"/><circle cx="8" cy="8" r="4" fill="${dot}"/></svg>`);
     iconCache.set(key, url);
     return url;
   }
@@ -105,7 +84,6 @@ window.Gta6Icons = (() => {
   }
 
   function getPlayerChevronUrl(bearingDeg) {
-    // Quantize to 2-degree buckets for instant cached smooth rotation
     const bucket = Math.round((((bearingDeg % 360) + 360) % 360) / 2) * 2;
     const key = `CHEV_${bucket}`;
     if (iconCache.has(key)) return iconCache.get(key);
@@ -134,43 +112,16 @@ window.Gta6Icons = (() => {
   }
 
   function getCctvUrl() {
-    if (iconCache.has('CCTV')) return iconCache.get('CCTV');
-    const url = svgDataUrl(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">` +
-      `<circle cx="14" cy="14" r="11" fill="#0F172A" stroke="#38BDF8" stroke-width="1.8"/>` +
-      `<rect x="7.5" y="10.2" width="8.5" height="7.6" rx="1.6" fill="#38BDF8"/>` +
-      `<path d="M16 12.2l5-2.6v8.8l-5-2.6z" fill="#38BDF8"/>` +
-      `</svg>`
-    );
-    iconCache.set('CCTV', url);
-    return url;
+    return './icons/blips/cctv.png';
   }
 
   function getHazardUrl(type) {
-    const key = `HAZ_${type}`;
-    if (iconCache.has(key)) return iconCache.get(key);
-    const map = {
-      POLICE: { bg: '#13203A', rim: '#3B82F6', txt: 'P', siren: true },
-      TRAFFIC_JAM: { bg: '#332408', rim: '#FFB800', txt: '!', siren: false },
-      ROADWORKS: { bg: '#331D0B', rim: '#FF7A1A', txt: '▲', siren: false },
-      ACCIDENT: { bg: '#3A1016', rim: '#EF4444', txt: '✕', siren: false }
-    };
-    const cfg = map[type] || map.TRAFFIC_JAM;
-    const siren = cfg.siren ? `<circle cx="15.5" cy="7" r="3" fill="#FF2A42"/><circle cx="24.5" cy="7" r="3" fill="#3B82F6"/>` : '';
-    const url = svgDataUrl(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">` +
-      `<circle cx="20" cy="20" r="17" fill="${cfg.rim}" fill-opacity="0.28"/>` +
-      `<circle cx="20" cy="20" r="13.5" fill="${cfg.bg}" stroke="${cfg.rim}" stroke-width="2.4"/>` +
-      siren +
-      `<text x="20" y="25" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system,sans-serif" font-weight="900" font-size="14">${cfg.txt}</text>` +
-      `</svg>`
-    );
-    iconCache.set(key, url);
-    return url;
+    return HAZARD_SPRITES[type] || HAZARD_SPRITES.TRAFFIC_JAM;
   }
 
-  function uiGlyphHtml(type, color = '#F3F6FA', size = 18) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="display:block">${blipGlyphSvg(type, color)}</svg>`;
+  function uiGlyphHtml(type, _color = '#F3F6FA', size = 24) {
+    const src = getSpriteUrl(type);
+    return `<img src="${src}" width="${size}" height="${size}" alt="" style="display:block;width:${size}px;height:${size}px;object-fit:contain;flex-shrink:0" />`;
   }
 
   function maneuverSvg(type, color = '#FF5CB0', size = 30) {
@@ -195,6 +146,7 @@ window.Gta6Icons = (() => {
   }
 
   return {
+    getSpriteUrl,
     getBlipPalette,
     getBlipMarkerUrl,
     getSelectedPinUrl,

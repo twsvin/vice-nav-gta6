@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.1';
+  const APP_VERSION = '2.2';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -1126,7 +1126,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="4" cy="6" r="1.4" fill="currentColor"/><line x1="9" y1="6" x2="21" y2="6"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><line x1="9" y1="12" x2="21" y2="12"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/><line x1="9" y1="18" x2="21" y2="18"/></svg>
           </div>
           <form id="search-form" class="search-pill glass-soft" action="javascript:void(0)" autocomplete="off">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF5CB0" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><line x1="16" y1="16" x2="21" y2="21"/></svg>
+            <img src="./icons/blips/search.png" width="22" height="22" alt="" style="display:block;width:22px;height:22px;object-fit:contain;flex-shrink:0" />
             <input id="search-input" type="text" inputmode="search" enterkeyhint="search" placeholder="搜尋地點（例：IFC、油站、停車場）..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
             <div id="btn-clear-search" class="clear-mini" style="display:none">✕</div>
           </form>
@@ -1310,7 +1310,7 @@
           const cnt = state.blips.filter(b => b.tab === t.id).length;
           const col = isAct ? '#FF5CB0' : (t.id === 'SINOPEC' ? '#FFFFFF' : (cnt > 0 ? '#F3F6FA' : '#687285'));
           return `<div class="index-tab-btn ${isAct ? 'active' : ''}" data-tab="${t.id}">
-            ${Icons.uiGlyphHtml(t.blip, col, 23)}
+            ${Icons.uiGlyphHtml(t.blip, col, 30)}
             ${hasNew ? '<span class="orange-dia"></span>' : ''}
           </div>`;
         }).join('')}
@@ -1329,9 +1329,7 @@
             const pal = Icons.getBlipPalette(b.type);
             const canEdit = b.id.startsWith('saved_');
             return `<div class="index-row" data-blip-idx="${i}">
-              <div class="index-badge" style="width:34px;height:34px;background:${pal.bg};border-color:${pal.rim}">
-                ${Icons.uiGlyphHtml(b.type, pal.glyph, 20)}
-              </div>
+              ${Icons.uiGlyphHtml(b.type, pal.glyph, 34)}
               <div style="flex:1;min-width:0">
                 <div class="title-md" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(b.title)}</div>
                 <div class="row-between">
@@ -2071,7 +2069,7 @@
           <div class="scroll-x">
             ${iconChoices.map(c => `
               <div class="chip ${chosenType === c.type ? 'active' : ''}" data-save-icon="${c.type}" style="border-color:${chosenType === c.type ? c.col : 'var(--hud-border)'};color:${chosenType === c.type ? c.col : 'var(--text-primary)'}">
-                ${Icons.uiGlyphHtml(c.type, c.col, 15)}<span>${c.label}</span>
+                ${Icons.uiGlyphHtml(c.type, c.col, 22)}<span>${c.label}</span>
               </div>`).join('')}
           </div>
           <div class="label-xs muted">快速名稱</div>
