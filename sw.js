@@ -1,13 +1,13 @@
-const CACHE_NAME = 'vice-nav-vi-v2.5.2';
+const CACHE_NAME = 'vice-nav-vi-v2.5.3';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css',
-  './hk-cctv.js',
-  './icons.js',
-  './api.js',
-  './app.js',
+  './styles.css?v=2.5.3',
+  './hk-cctv.js?v=2.5.3',
+  './icons.js?v=2.5.3',
+  './api.js?v=2.5.3',
+  './app.js?v=2.5.3',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -54,8 +54,16 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return; // Always live-fetch Google Maps, Places, Routes, CCTV
-  if (url.pathname.endsWith('/version.json')) {
-    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+  if (
+    url.pathname.endsWith('/version.json') ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css')
+  ) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request))
+    );
     return;
   }
   event.respondWith(

@@ -18,7 +18,7 @@ window.ViceApi = (() => {
 
   const HK_TUNNELS = [
     // Exact Google road-graph dual-tube coordinates: [dirA (SB or EB), dirB (NB or WB)], mode: 'NS' | 'EW'
-    { id: 'CROSS_HARBOUR', short: '紅隧', full: '紅磡海底隧道', corridor: '過海三隧', lat: 22.2940, lng: 114.1816, mode: 'NS', axis: 175, a: { lat: 22.29396, lng: 114.18167 }, b: { lat: 22.29406, lng: 114.18158 } },
+    { id: 'CROSS_HARBOUR', short: '紅隧', full: '紅磡海底隧道', corridor: '過海三隧', lat: 22.2948, lng: 114.1815, mode: 'NS', axis: 175, a: { lat: 22.2948, lng: 114.1819 }, b: { lat: 22.2948, lng: 114.1811 } },
     { id: 'WESTERN_HARBOUR', short: '西隧', full: '西區海底隧道', corridor: '過海三隧', lat: 22.2962, lng: 114.1522, mode: 'NS', axis: 195, a: { lat: 22.29567, lng: 114.15172 }, b: { lat: 22.29686, lng: 114.15264 } },
     { id: 'EASTERN_HARBOUR', short: '東隧', full: '東區海底隧道', corridor: '過海三隧', lat: 22.2959, lng: 114.2242, mode: 'NS', axis: 190, a: { lat: 22.29615, lng: 114.22487 }, b: { lat: 22.29556, lng: 114.22348 } },
     { id: 'LION_ROCK', short: '獅隧', full: '獅子山隧道', corridor: '九龍 ↔ 新界', lat: 22.3564, lng: 114.1733, mode: 'NS', axis: 195, a: { lat: 22.35635, lng: 114.17361 }, b: { lat: 22.35637, lng: 114.17293 } },
