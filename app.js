@@ -1054,6 +1054,7 @@
   function renderTopHud() {
     const el = document.getElementById('top-hud');
     if (isDedicatedNav()) {
+      el.dataset.mode = 'nav';
       const route = state.activeRoute;
       const step = route.steps[state.currentStepIndex] || route.steps[route.steps.length - 1];
       const next = route.steps[state.currentStepIndex + 1];
@@ -1115,95 +1116,177 @@
       return;
     }
 
-    // Browse Mode Top Search Bar (Clean — NO version label on main screen!)
-    const haz = state.activeProximityHazard;
-    const isJam = haz?.type === 'TRAFFIC_JAM';
-    el.innerHTML = `
-      <div class="search-row">
-        <div id="btn-index" class="icon-btn glass-soft ${state.isIndexOpen ? 'active' : ''}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="4" cy="6" r="1.4" fill="currentColor"/><line x1="9" y1="6" x2="21" y2="6"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><line x1="9" y1="12" x2="21" y2="12"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/><line x1="9" y1="18" x2="21" y2="18"/></svg>
+    // Browse Mode Top Search Bar — PERSISTENT <input> DOM!
+    // Never destroys <input id="search-input"> on GPS ticks or keystrokes (fixes iOS keyboard/IME drop!)
+    if (el.dataset.mode !== 'browse') {
+      el.dataset.mode = 'browse';
+      el.innerHTML = `
+        <div class="search-row">
+          <div id="btn-index" class="icon-btn glass-soft">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="4" cy="6" r="1.4" fill="currentColor"/><line x1="9" y1="6" x2="21" y2="6"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><line x1="9" y1="12" x2="21" y2="12"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/><line x1="9" y1="18" x2="21" y2="18"/></svg>
+          </div>
+          <form id="search-form" class="search-pill glass-soft" action="javascript:void(0)" autocomplete="off">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF5CB0" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><line x1="16" y1="16" x2="21" y2="21"/></svg>
+            <input id="search-input" type="text" inputmode="search" enterkeyhint="search" placeholder="搜尋地點（例：IFC、油站、停車場）..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <div id="btn-clear-search" class="clear-mini" style="display:none">✕</div>
+          </form>
+          <div id="btn-settings" class="icon-btn glass-soft">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3F6FA" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          </div>
         </div>
-        <div class="search-pill glass-soft">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF5CB0" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><line x1="16" y1="16" x2="21" y2="21"/></svg>
-          <input id="search-input" type="search" placeholder="搜尋地點（例：IFC、油站、停車場）..." value="${escapeAttr(state.searchQuery)}" autocomplete="off" />
-          ${state.searchQuery ? `<div id="btn-clear-search" class="clear-mini">✕</div>` : ''}
+        <div class="district-pill glass">
+          <span id="district-gps-dot" class="gps-dot"></span>
+          <span id="district-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
         </div>
-        <div id="btn-settings" class="icon-btn glass-soft">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3F6FA" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
-        </div>
-      </div>
-      <div class="district-pill glass">
-        <span class="gps-dot ${state.hasGpsLock ? 'locked' : ''}"></span>
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(state.currentDistrict)}</span>
-      </div>
-      ${state.searchPredictions.length ? `
-        <div class="predictions-box glass">
-          ${state.searchPredictions.slice(0, 5).map((p, i) => `
-            <div class="pred-row" data-pred-idx="${i}">
-              ${Icons.uiGlyphHtml('CUSTOM_WAYPOINT', '#FF3B9A', 17)}
-              <div style="min-width:0;flex:1">
-                <div class="pred-main">${escapeHtml(p.primaryText)}</div>
-                ${p.secondaryText ? `<div class="pred-sub">${escapeHtml(p.secondaryText)}</div>` : ''}
-              </div>
-            </div>`).join('')}
-        </div>` : ''}
-      ${haz && state.proximityHazardDist !== null ? `
-        <div class="hazard-alert-bar ${isJam ? 'jam' : 'emergency'}">
-          <div class="title-md" style="color:${isJam ? '#FFD866' : '#FFF'}">⚠ 前方 ${Api.formatDistance(state.proximityHazardDist, state.settings.distanceUnit)} · ${escapeHtml(haz.label)}</div>
-        </div>` : ''}
-    `;
+        <div id="predictions-container"></div>
+        <div id="browse-hazard-container"></div>
+      `;
 
-    document.getElementById('btn-index')?.addEventListener('click', () => {
-      state.isIndexOpen = !state.isIndexOpen;
-      renderIndexRail();
-      renderTopHud();
-      renderRightRail();
-    });
-    document.getElementById('btn-settings')?.addEventListener('click', openSettingsModal);
-    document.getElementById('btn-clear-search')?.addEventListener('click', () => {
-      state.searchQuery = ''; state.searchPredictions = []; renderTopHud();
-    });
-    const inp = document.getElementById('search-input');
-    if (inp) {
-      inp.addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
+      document.getElementById('btn-index')?.addEventListener('click', () => {
+        state.isIndexOpen = !state.isIndexOpen;
+        renderIndexRail();
+        renderTopHud();
+        renderRightRail();
+      });
+      document.getElementById('btn-settings')?.addEventListener('click', openSettingsModal);
+
+      const form = document.getElementById('search-form');
+      const inp = document.getElementById('search-input');
+      const clearBtn = document.getElementById('btn-clear-search');
+
+      form?.addEventListener('click', (e) => {
+        if (e.target !== clearBtn && !clearBtn?.contains(e.target)) {
+          inp?.focus();
+        }
+      });
+
+      clearBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.searchQuery = '';
+        state.searchPredictions = [];
+        if (inp) inp.value = '';
+        clearBtn.style.display = 'none';
+        renderPredictionsOnly();
+        inp?.focus();
+      });
+
+      let isComposing = false;
+      const runAutocomplete = () => {
         clearTimeout(searchTimer);
-        if (state.searchQuery.trim().length < 2) {
+        const q = state.searchQuery.trim();
+        if (clearBtn) clearBtn.style.display = state.searchQuery ? 'flex' : 'none';
+        if (q.length < 1) {
           state.searchPredictions = [];
           renderPredictionsOnly();
           return;
         }
         searchTimer = setTimeout(async () => {
           try {
-            state.searchPredictions = await Api.searchAutocomplete(state.searchQuery, state.userLocation);
+            state.searchPredictions = await Api.searchAutocomplete(q, state.userLocation);
             renderPredictionsOnly();
           } catch (err) {
             showToast(err.message);
           }
-        }, 280);
+        }, 260);
+      };
+
+      inp?.addEventListener('compositionstart', () => { isComposing = true; });
+      inp?.addEventListener('compositionend', (e) => {
+        isComposing = false;
+        state.searchQuery = e.target.value;
+        runAutocomplete();
+      });
+      inp?.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        if (clearBtn) clearBtn.style.display = state.searchQuery ? 'flex' : 'none';
+        if (!isComposing) runAutocomplete();
+      });
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const q = (inp?.value || '').trim();
+        if (!q) return;
+        inp?.blur();
+        try {
+          const list = state.searchPredictions.length
+            ? state.searchPredictions
+            : await Api.searchAutocomplete(q, state.userLocation);
+          if (list.length) {
+            const first = list[0];
+            state.searchQuery = '';
+            state.searchPredictions = [];
+            if (inp) inp.value = '';
+            if (clearBtn) clearBtn.style.display = 'none';
+            renderPredictionsOnly();
+            await onMapPoiClick(first.placeId, state.userLocation);
+          } else {
+            showToast(`搵唔到「${q}」`);
+          }
+        } catch (err) {
+          showToast(err.message);
+        }
       });
     }
-    el.querySelectorAll('[data-pred-idx]').forEach(row => {
-      row.addEventListener('click', async () => {
-        const pred = state.searchPredictions[Number(row.dataset.predIdx)];
-        if (!pred) return;
-        state.searchQuery = '';
-        state.searchPredictions = [];
-        renderTopHud();
-        await onMapPoiClick(pred.placeId, state.userLocation);
-      });
-    });
+
+    // Update dynamic browse-mode bits IN PLACE (never touches <input>!)
+    document.getElementById('btn-index')?.classList.toggle('active', state.isIndexOpen);
+    document.getElementById('district-gps-dot')?.classList.toggle('locked', state.hasGpsLock);
+    const distLabel = document.getElementById('district-label');
+    if (distLabel) distLabel.textContent = state.currentDistrict;
+
+    const inp = document.getElementById('search-input');
+    const clearBtn = document.getElementById('btn-clear-search');
+    if (inp && document.activeElement !== inp && inp.value !== state.searchQuery) {
+      inp.value = state.searchQuery;
+    }
+    if (clearBtn) clearBtn.style.display = state.searchQuery ? 'flex' : 'none';
+
+    renderPredictionsOnly();
+
+    const hazBox = document.getElementById('browse-hazard-container');
+    if (hazBox) {
+      const haz = state.activeProximityHazard;
+      const isJam = haz?.type === 'TRAFFIC_JAM';
+      hazBox.innerHTML = (haz && state.proximityHazardDist !== null) ? `
+        <div class="hazard-alert-bar ${isJam ? 'jam' : 'emergency'}">
+          <div class="title-md" style="color:${isJam ? '#FFD866' : '#FFF'}">⚠ 前方 ${Api.formatDistance(state.proximityHazardDist, state.settings.distanceUnit)} · ${escapeHtml(haz.label)}</div>
+        </div>` : '';
+    }
   }
 
   function renderPredictionsOnly() {
-    // Re-render top HUD preserving input focus cleanly
-    const active = document.activeElement?.id === 'search-input';
-    const selStart = active ? document.activeElement.selectionStart : null;
-    renderTopHud();
-    if (active) {
-      const inp = document.getElementById('search-input');
-      if (inp) { inp.focus(); if (selStart !== null) inp.setSelectionRange(selStart, selStart); }
+    const box = document.getElementById('predictions-container');
+    if (!box) return;
+    if (!state.searchPredictions.length) {
+      box.innerHTML = '';
+      return;
     }
+    box.innerHTML = `
+      <div class="predictions-box glass">
+        ${state.searchPredictions.slice(0, 5).map((p, i) => `
+          <div class="pred-row" data-pred-idx="${i}">
+            ${Icons.uiGlyphHtml('CUSTOM_WAYPOINT', '#FF3B9A', 20)}
+            <div style="min-width:0;flex:1">
+              <div class="pred-main">${escapeHtml(p.primaryText)}</div>
+              ${p.secondaryText ? `<div class="pred-sub">${escapeHtml(p.secondaryText)}</div>` : ''}
+            </div>
+          </div>`).join('')}
+      </div>
+    `;
+    box.querySelectorAll('[data-pred-idx]').forEach(row => {
+      row.addEventListener('click', async () => {
+        const pred = state.searchPredictions[Number(row.dataset.predIdx)];
+        if (!pred) return;
+        const inp = document.getElementById('search-input');
+        const clearBtn = document.getElementById('btn-clear-search');
+        state.searchQuery = '';
+        state.searchPredictions = [];
+        if (inp) { inp.value = ''; inp.blur(); }
+        if (clearBtn) clearBtn.style.display = 'none';
+        renderPredictionsOnly();
+        await onMapPoiClick(pred.placeId, state.userLocation);
+      });
+    });
   }
 
   function renderIndexRail() {
