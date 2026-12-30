@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.5.5';
+  const APP_VERSION = '2.5.6';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -699,8 +699,8 @@
         }));
       }
       const effMicro = isMicro && b.type !== 'MAIN_STORY' && b.type !== 'CUSTOM_WAYPOINT' && b.type !== 'SINOPEC_STATION';
-      const sz = effMicro ? 16 : (b.type === 'CUSTOM_WAYPOINT' ? 38 : 34);
-      const anchorY = (!effMicro && b.type === 'CUSTOM_WAYPOINT') ? Math.round(sz * 0.94) : (sz / 2);
+      const sz = effMicro ? 16 : (b.type === 'CUSTOM_WAYPOINT' ? 36 : 34);
+      const anchorY = sz / 2;
       const m = new google.maps.Marker({
         map,
         position: b.position,

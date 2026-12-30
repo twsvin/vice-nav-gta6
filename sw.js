@@ -1,13 +1,13 @@
-const CACHE_NAME = 'vice-nav-vi-v2.5.5';
+const CACHE_NAME = 'vice-nav-vi-v2.5.6';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=2.5.5',
-  './hk-cctv.js?v=2.5.5',
-  './icons.js?v=2.5.5',
-  './api.js?v=2.5.5',
-  './app.js?v=2.5.5',
+  './styles.css?v=2.5.6',
+  './hk-cctv.js?v=2.5.6',
+  './icons.js?v=2.5.6',
+  './api.js?v=2.5.6',
+  './app.js?v=2.5.6',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -27,7 +27,7 @@ const SHELL_ASSETS = [
   './icons/blips/police_vcpd.png',
   './icons/blips/safehouse.png',
   './icons/blips/collectible.png',
-  './icons/blips/custom_waypoint.png',
+  './icons/blips/custom_waypoint.png?v=2.5.6',
   './icons/blips/cctv.png',
   './icons/blips/haz_police.png',
   './icons/blips/haz_jam.png',

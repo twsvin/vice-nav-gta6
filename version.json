@@ -1,4 +1,4 @@
 {
-  "version": "2.5.5",
-  "notes": "修復 iOS 26 系統 Liquid Glass 頂部狀態列漸層糢糊：頂部改用實色不透明狀態列底欄並加大彈窗與 HUD 頂部安全距"
+  "version": "2.5.6",
+  "notes": "Custom Waypoint 及收藏地點換成 GTA 6 風格 Tiffany Blue 圓形白色星星 Icon"
 }

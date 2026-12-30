@@ -19,7 +19,7 @@ window.Gta6Icons = (() => {
     POLICE_VCPD: './icons/blips/police_vcpd.png',
     SAFEHOUSE: './icons/blips/safehouse.png',
     COLLECTIBLE: './icons/blips/collectible.png',
-    CUSTOM_WAYPOINT: './icons/blips/custom_waypoint.png'
+    CUSTOM_WAYPOINT: './icons/blips/custom_waypoint.png?v=2.5.6'
   };
 
   const HAZARD_SPRITES = {
