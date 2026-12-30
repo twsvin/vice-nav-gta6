@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.2';
+  const APP_VERSION = '2.2.1';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -162,15 +162,31 @@
 
   window.initViceMap = () => {
     const mapEl = document.getElementById('map');
-    map = new google.maps.Map(mapEl, {
+    const mapOpts = {
       center: state.userLocation,
       zoom: state.preservedZoom,
       disableDefaultUI: true,
       gestureHandling: 'greedy',
       tilt: 0,
       heading: 0,
-      backgroundColor: '#101319',
-      styles: Api.MAP_STYLE_TACTICAL
+      tiltInteractionEnabled: true,
+      headingInteractionEnabled: true,
+      isFractionalZoomEnabled: true,
+      backgroundColor: '#101319'
+    };
+    if (google.maps.RenderingType?.VECTOR) {
+      mapOpts.renderingType = google.maps.RenderingType.VECTOR;
+    }
+    if (google.maps.ColorScheme?.DARK) {
+      mapOpts.colorScheme = google.maps.ColorScheme.DARK;
+    } else {
+      // Only use legacy raster styles if ColorScheme is unavailable
+      mapOpts.styles = Api.MAP_STYLE_TACTICAL;
+    }
+    map = new google.maps.Map(mapEl, mapOpts);
+
+    map.addListener('renderingtype_changed', () => {
+      if (state.is3dView) applyCameraPerspective(true);
     });
 
     trafficLayer = new google.maps.TrafficLayer();
@@ -312,10 +328,16 @@
       const canAutoFollow = state.isCameraFollowingUser && !isUserDragging &&
         !state.isRoutePreviewMode && !state.isFullRouteOverview && !state.selectedBlip;
       if (canAutoFollow) {
-        map.setCenter(state.displayLocation);
         const rotateWithCompass = (isDedicatedNav() && state.settings.headingUpNavigation) || state.compassFollowMap;
-        if (rotateWithCompass && typeof map.setHeading === 'function') {
-          map.setHeading(state.displayBearing);
+        if (typeof map.moveCamera === 'function') {
+          const cam = { center: state.displayLocation };
+          if (rotateWithCompass) cam.heading = state.displayBearing;
+          map.moveCamera(cam);
+        } else {
+          map.setCenter(state.displayLocation);
+          if (rotateWithCompass && typeof map.setHeading === 'function') {
+            map.setHeading(state.displayBearing);
+          }
         }
       }
     }
@@ -416,15 +438,70 @@
   // ---------------------------------------------------------------------------
   // Map Styling & Layer Sync
   // ---------------------------------------------------------------------------
+  function isVectorMapActive() {
+    if (!map) return false;
+    const rt = typeof map.getRenderingType === 'function' ? map.getRenderingType() : null;
+    if (rt && google.maps.RenderingType) {
+      return rt === google.maps.RenderingType.VECTOR;
+    }
+    return typeof map.moveCamera === 'function';
+  }
+
+  function applyCameraPerspective(is3d, targetZoom = null) {
+    const mapEl = document.getElementById('map');
+    if (!map) return;
+    const curZoom = typeof map.getZoom === 'function' ? map.getZoom() : state.preservedZoom;
+    const rotateWithCompass = (isDedicatedNav() && state.settings.headingUpNavigation) || state.compassFollowMap;
+
+    if (is3d) {
+      const z = Math.max(targetZoom ?? curZoom ?? 16, 17.2);
+      state.preservedZoom = z;
+      if (typeof map.moveCamera === 'function') {
+        map.moveCamera({
+          center: map.getCenter() || state.displayLocation,
+          zoom: z,
+          tilt: 60,
+          heading: rotateWithCompass ? state.displayBearing : (typeof map.getHeading === 'function' ? map.getHeading() || 0 : 0)
+        });
+      } else {
+        map.setZoom(z);
+        if (typeof map.setTilt === 'function') map.setTilt(60);
+      }
+      // Graceful fallback ONLY if device WebGL fell back to RASTER
+      if (mapEl) mapEl.classList.toggle('map-3d-fallback', !isVectorMapActive());
+    } else {
+      if (mapEl) mapEl.classList.remove('map-3d-fallback');
+      const z = targetZoom ?? curZoom ?? state.preservedZoom;
+      if (typeof map.moveCamera === 'function') {
+        map.moveCamera({
+          center: map.getCenter() || state.displayLocation,
+          zoom: z,
+          tilt: 0,
+          heading: rotateWithCompass ? state.displayBearing : 0
+        });
+      } else {
+        if (typeof map.setTilt === 'function') map.setTilt(0);
+        if (!rotateWithCompass && typeof map.setHeading === 'function') map.setHeading(0);
+      }
+    }
+  }
+
   function applyMapVisualSettings() {
     if (!map) return;
     const s = state.settings;
+    const mapEl = document.getElementById('map');
     if (s.mapStyle === 'SATELLITE_HYBRID') {
       map.setMapTypeId('hybrid');
-      map.setOptions({ styles: null });
     } else {
       map.setMapTypeId('roadmap');
-      map.setOptions({ styles: s.mapStyle === 'VICE_DUSK' ? Api.MAP_STYLE_DUSK : Api.MAP_STYLE_TACTICAL });
+      // Only apply legacy JSON styles if map is NOT running WebGL Vector mode
+      if (!isVectorMapActive() && !google.maps.ColorScheme?.DARK) {
+        map.setOptions({ styles: s.mapStyle === 'VICE_DUSK' ? Api.MAP_STYLE_DUSK : Api.MAP_STYLE_TACTICAL });
+      }
+    }
+    if (mapEl) {
+      mapEl.classList.toggle('map-style-dusk', s.mapStyle === 'VICE_DUSK');
+      mapEl.classList.toggle('map-style-tactical', s.mapStyle === 'TACTICAL_2D');
     }
     if (trafficLayer) {
       trafficLayer.setMap(s.showTrafficLayer ? map : null);
@@ -819,22 +896,38 @@
     state.hudMode = 'DRIVE_HUD';
     state.is3dView = true;
     state.isCameraFollowingUser = true;
-    state.preservedZoom = route.travelMode === 'WALK' ? 18.0 : 17.4;
+    state.preservedZoom = route.travelMode === 'WALK' ? 18.0 : 17.5;
     if (map) {
-      map.setCenter(state.displayLocation);
-      map.setZoom(state.preservedZoom);
-      if (typeof map.setTilt === 'function') map.setTilt(60);
-      if (state.settings.headingUpNavigation && typeof map.setHeading === 'function') map.setHeading(state.displayBearing);
+      if (typeof map.moveCamera === 'function') {
+        map.moveCamera({
+          center: state.displayLocation,
+          zoom: state.preservedZoom,
+          tilt: 60,
+          heading: state.settings.headingUpNavigation ? state.displayBearing : 0
+        });
+      } else {
+        map.setCenter(state.displayLocation);
+        map.setZoom(state.preservedZoom);
+        if (typeof map.setTilt === 'function') map.setTilt(60);
+        if (state.settings.headingUpNavigation && typeof map.setHeading === 'function') map.setHeading(state.displayBearing);
+      }
+      const mapEl = document.getElementById('map');
+      if (mapEl) mapEl.classList.toggle('map-3d-fallback', !isVectorMapActive());
     }
   }
 
   function fitRouteBounds(pts) {
     if (!map || !pts || pts.length < 2) return;
+    document.getElementById('map')?.classList.remove('map-3d-fallback');
     const bounds = new google.maps.LatLngBounds();
     bounds.extend(state.displayLocation);
     pts.forEach(p => bounds.extend(p));
-    if (typeof map.setTilt === 'function') map.setTilt(0);
-    if (typeof map.setHeading === 'function') map.setHeading(0);
+    if (typeof map.moveCamera === 'function') {
+      map.moveCamera({ tilt: 0, heading: 0 });
+    } else {
+      if (typeof map.setTilt === 'function') map.setTilt(0);
+      if (typeof map.setHeading === 'function') map.setHeading(0);
+    }
     map.fitBounds(bounds, { top: 90, bottom: 280, left: 40, right: 40 });
   }
 
@@ -852,12 +945,8 @@
     state.hudMode = 'PAUSE_MAP';
     state.is3dView = false;
     state.isCameraFollowingUser = true;
-    if (map) {
-      if (typeof map.setTilt === 'function') map.setTilt(0);
-      if (typeof map.setHeading === 'function') map.setHeading(0);
-      map.setZoom(15.8);
-      state.preservedZoom = 15.8;
-    }
+    state.preservedZoom = 15.8;
+    applyCameraPerspective(false, 15.8);
     syncAllMapLayers();
     updateProximityHazardCheck(state.userLocation);
     manageWakeLock();
@@ -1441,16 +1530,8 @@
     });
     document.getElementById('rail-3d')?.addEventListener('click', () => {
       state.is3dView = !state.is3dView;
-      if (map && typeof map.setTilt === 'function') {
-        if (state.is3dView) {
-          if (map.getZoom() < 16.8) { map.setZoom(17.0); state.preservedZoom = 17.0; }
-          map.setTilt(60);
-        } else {
-          map.setTilt(0);
-          if (!state.compassFollowMap && typeof map.setHeading === 'function') map.setHeading(0);
-        }
-      }
-      showToast(state.is3dView ? '已切換至 3D 視角' : '已切換至 2D 平面視角');
+      applyCameraPerspective(state.is3dView);
+      showToast(state.is3dView ? '已切換至 3D 建築物立體視角' : '已切換至 2D 平面視角');
       renderRightRail();
     });
   }
@@ -1751,8 +1832,7 @@
           state.isCameraFollowingUser = true;
           if (map) {
             map.panTo(state.displayLocation);
-            map.setZoom(state.preservedZoom);
-            if (typeof map.setTilt === 'function') map.setTilt(state.is3dView ? 60 : 0);
+            applyCameraPerspective(state.is3dView, state.preservedZoom);
           }
         }
         renderBottomDock();
