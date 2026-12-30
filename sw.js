@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vice-nav-vi-v2.3';
+const CACHE_NAME = 'vice-nav-vi-v2.4';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -54,6 +54,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return; // Always live-fetch Google Maps, Places, Routes, CCTV
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+    return;
+  }
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );

@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.3';
+  const APP_VERSION = '2.4';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -89,7 +89,11 @@
     isSimulating: false,
     pendingSaveBlip: null,
     streetViewTarget: null,
-    compassPermissionGranted: false
+    compassPermissionGranted: false,
+    availableUpdate: null,
+    isCheckingUpdate: false,
+    isApplyingUpdate: false,
+    updateStatusText: null
   };
 
   // Google Maps runtime handles
@@ -265,7 +269,77 @@
     renderAllUi();
     refreshNearbyPlaces(state.userLocation);
     updateDistrict(state.userLocation);
+    checkForIosUpdate(true);
   };
+
+  function isNewerSemver(remoteRaw, currentRaw) {
+    const parse = (v) => String(v || '').trim().replace(/^v/i, '').split('.').map(x => parseInt(x.replace(/\D/g, ''), 10) || 0);
+    const r = parse(remoteRaw), c = parse(currentRaw);
+    const n = Math.max(r.length, c.length, 3);
+    for (let i = 0; i < n; i++) {
+      const rv = r[i] || 0, cv = c[i] || 0;
+      if (rv !== cv) return rv > cv;
+    }
+    return false;
+  }
+
+  async function checkForIosUpdate(silent = false) {
+    if (state.isCheckingUpdate || state.isApplyingUpdate) return;
+    state.isCheckingUpdate = true;
+    if (!silent) {
+      state.updateStatusText = '正在連線伺服器檢查最新版本...';
+      if (document.getElementById('modal-settings')?.classList.contains('open')) openSettingsModal();
+    }
+    try {
+      const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const info = await res.json();
+      const latest = String(info.version || '').trim();
+      if (latest && isNewerSemver(latest, APP_VERSION)) {
+        state.availableUpdate = { version: latest, notes: info.notes || '' };
+        state.updateStatusText = `發現新版本 v${latest}（目前 v${APP_VERSION}）`;
+        if (!silent) showToast(`發現新版本 v${latest}，可直接喺設定撳「立即更新」`);
+      } else {
+        state.availableUpdate = null;
+        if (!silent) {
+          state.updateStatusText = `已經係最新版本 v${APP_VERSION}`;
+          showToast(`已經係最新版本 v${APP_VERSION}`);
+        }
+      }
+    } catch (e) {
+      if (!silent) {
+        state.updateStatusText = `檢查失敗：${e.message || '網絡錯誤'}`;
+      }
+    } finally {
+      state.isCheckingUpdate = false;
+      const badge = document.getElementById('settings-update-dot');
+      if (badge) badge.style.display = state.availableUpdate ? 'block' : 'none';
+      if (document.getElementById('modal-settings')?.classList.contains('open')) openSettingsModal();
+    }
+  }
+
+  async function applyIosInAppUpdate() {
+    if (state.isApplyingUpdate) return;
+    state.isApplyingUpdate = true;
+    state.updateStatusText = '正在下載最新版本並清理舊快取...';
+    if (document.getElementById('modal-settings')?.classList.contains('open')) openSettingsModal();
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update().catch(() => {})));
+        await Promise.all(regs.map(r => r.unregister().catch(() => {})));
+      }
+    } catch {}
+    const targetVer = state.availableUpdate?.version || String(Date.now());
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', targetVer);
+    url.searchParams.set('t', String(Date.now()));
+    window.location.replace(url.toString());
+  }
 
   function bootGoogleMaps() {
     const script = document.createElement('script');
@@ -1338,8 +1412,9 @@
             <input id="search-input" type="text" inputmode="search" enterkeyhint="search" placeholder="搜尋地點（例：IFC、油站、停車場）..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
             <div id="btn-clear-search" class="clear-mini" style="display:none">✕</div>
           </form>
-          <div id="btn-settings" class="icon-btn glass-soft">
+          <div id="btn-settings" class="icon-btn glass-soft" style="position:relative">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3F6FA" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+            <span id="settings-update-dot" style="display:${state.availableUpdate ? 'block' : 'none'};position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:99px;background:#FF3B9A;box-shadow:0 0 8px #FF3B9A"></span>
           </div>
         </div>
         <div class="district-pill glass">
@@ -2044,6 +2119,19 @@
           <div class="clear-mini" id="close-settings">✕</div>
         </div>
         <div class="modal-scroll">
+          <div class="label-xs pink">00 // 軟件更新 (IN-APP UPDATE)</div>
+          <div class="info-box" style="border:1px solid ${state.availableUpdate ? 'var(--vice-pink)' : 'var(--hud-border)'};gap:8px">
+            <div>
+              <div class="title-md ${state.availableUpdate ? 'pink' : ''}">${state.availableUpdate ? `發現新版本 v${escapeHtml(state.availableUpdate.version)}！` : `目前版本：v${APP_VERSION}`}</div>
+              <div class="muted">${escapeHtml(state.updateStatusText || '來源：twsvin.github.io/vice-nav-gta6（免重裝直接熱更新）')}</div>
+              ${state.availableUpdate?.notes ? `<div style="font-size:12px;margin-top:4px;color:var(--text-primary)">${escapeHtml(state.availableUpdate.notes)}</div>` : ''}
+            </div>
+            <div class="row-gap">
+              <button type="button" id="btn-check-update" class="cta-outline" style="flex:${state.availableUpdate ? '0.85' : '1'};height:38px">${state.isCheckingUpdate ? '檢查中...' : '檢查更新'}</button>
+              <button type="button" id="btn-apply-update" class="cta-pink" style="flex:${state.availableUpdate ? '1.35' : '0.95'};height:38px">${state.isApplyingUpdate ? '更新中...' : (state.availableUpdate ? `立即更新 v${escapeHtml(state.availableUpdate.version)}` : '強制重載最新')}</button>
+            </div>
+          </div>
+
           <div class="label-xs pink">01 // 語音導航 (VOICE)</div>
           ${tog('voiceEnabled', '開啟人聲語音提示', s.voiceEnabled ? '導航轉彎與路面警示會人聲播報' : '已靜音')}
           ${s.voiceEnabled ? `
@@ -2081,6 +2169,8 @@
       </div>
     `);
     document.getElementById('close-settings')?.addEventListener('click', () => closeModal('modal-settings'));
+    document.getElementById('btn-check-update')?.addEventListener('click', () => checkForIosUpdate(false));
+    document.getElementById('btn-apply-update')?.addEventListener('click', applyIosInAppUpdate);
     document.querySelectorAll('[data-set-key]').forEach(el => el.addEventListener('click', () => {
       const k = el.dataset.setKey;
       state.settings[k] = !state.settings[k];
