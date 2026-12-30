@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.5.3';
+  const APP_VERSION = '2.5.4';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -610,8 +610,7 @@
         map.setZoom(z);
         if (typeof map.setTilt === 'function') map.setTilt(60);
       }
-      // Graceful fallback ONLY if device WebGL fell back to RASTER
-      if (mapEl) mapEl.classList.toggle('map-3d-fallback', !isVectorMapActive());
+      if (mapEl) mapEl.classList.remove('map-3d-fallback');
     } else {
       if (mapEl) mapEl.classList.remove('map-3d-fallback');
       const z = targetZoom ?? curZoom ?? state.preservedZoom;
@@ -1076,7 +1075,7 @@
         map.setZoom(state.preservedZoom);
       }
       const mapEl = document.getElementById('map');
-      if (mapEl) mapEl.classList.toggle('map-3d-fallback', !isVectorMapActive());
+      if (mapEl) mapEl.classList.remove('map-3d-fallback');
     }
   }
 

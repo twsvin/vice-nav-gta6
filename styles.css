@@ -53,28 +53,17 @@ html, body {
   width: 100%;
   height: 100%;
   z-index: 1;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
-  transform-origin: 50% 62%;
-}
-#map.map-style-tactical {
-  filter: contrast(1.06) saturate(0.90);
-}
-#map.map-style-dusk {
-  filter: contrast(1.08) saturate(1.25) hue-rotate(-14deg);
-}
-#map.map-3d-fallback {
-  transform: perspective(900px) rotateX(34deg) scale(1.22);
 }
 
 /* Hide default Google Maps bottom clutter subtly while keeping attribution compliant */
 .gm-style-cc { opacity: 0.55; }
 
-/* Top dark scrim for HUD readability */
+/* Minimal crisp status-bar scrim only (no hazy fog band across top of map!) */
 .top-scrim {
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: calc(104px + var(--sat));
-  background: linear-gradient(180deg, rgba(9, 11, 16, 0.70) 0%, rgba(9, 11, 16, 0) 100%);
+  height: calc(18px + var(--sat));
+  background: linear-gradient(180deg, rgba(10, 13, 19, 0.72) 0%, rgba(10, 13, 19, 0) 100%);
   pointer-events: none;
   z-index: 5;
 }
@@ -143,19 +132,17 @@ html, body {
   background: linear-gradient(270deg, rgba(255, 193, 7, 0.42) 0%, rgba(255, 193, 7, 0.22) 28%, rgba(255, 193, 7, 0.08) 58%, transparent 100%);
 }
 
-/* Frosted Glass Panel */
+/* Crisp Matte GTA 6 HUD Glass (isolated so iOS WebKit never bleeds blur onto the map!) */
 .glass {
-  background: var(--hud-deep);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(15, 18, 25, 0.93);
   border: 1px solid var(--hud-border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
 }
 
 .glass-soft {
-  background: var(--hud-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(20, 24, 33, 0.90);
   border: 1px solid var(--hud-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
 }
 
 /* Top HUD Container */
