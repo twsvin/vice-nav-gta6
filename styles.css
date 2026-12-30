@@ -58,14 +58,14 @@ html, body {
 /* Hide default Google Maps bottom clutter subtly while keeping attribution compliant */
 .gm-style-cc { opacity: 0.55; }
 
-/* Minimal crisp status-bar scrim only (no hazy fog band across top of map!) */
+/* Solid opaque top status-bar cap — prevents iOS 26+ Liquid Glass progressive top blur! */
 .top-scrim {
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: calc(18px + var(--sat));
-  background: linear-gradient(180deg, rgba(10, 13, 19, 0.72) 0%, rgba(10, 13, 19, 0) 100%);
+  height: var(--sat);
+  background: #101319;
   pointer-events: none;
-  z-index: 5;
+  z-index: 90;
 }
 
 /* ================================================================
@@ -149,7 +149,7 @@ html, body {
 .top-hud {
   position: fixed;
   top: 0; left: 0; right: 0;
-  padding: calc(10px + var(--sat)) 12px 0;
+  padding: calc(14px + var(--sat)) 12px 0;
   z-index: 20;
   pointer-events: none;
 }
@@ -746,12 +746,12 @@ html, body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 7, 11, 0.68);
+  background: rgba(5, 7, 11, 0.72);
   z-index: 40;
   display: none;
   align-items: flex-end;
   justify-content: center;
-  padding: calc(12px + var(--sat)) 12px calc(12px + var(--sab));
+  padding: calc(26px + var(--sat)) 12px calc(14px + var(--sab));
 }
 .modal-backdrop.center { align-items: center; }
 .modal-backdrop.open { display: flex; }
@@ -759,7 +759,7 @@ html, body {
 .modal-card {
   width: 100%;
   max-width: 460px;
-  max-height: 82vh;
+  max-height: calc(100vh - var(--sat) - var(--sab) - 48px);
   border-radius: 18px;
   border-color: rgba(255, 59, 154, 0.78);
   display: flex;

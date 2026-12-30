@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.5.4';
+  const APP_VERSION = '2.5.5';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
