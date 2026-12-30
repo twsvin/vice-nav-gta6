@@ -17,17 +17,18 @@ window.ViceApi = (() => {
   ];
 
   const HK_TUNNELS = [
-    { id: 'CROSS_HARBOUR', short: '紅隧', full: '紅磡海底隧道', corridor: '過海三隧', lat: 22.2948, lng: 114.1818, axis: 175 },
-    { id: 'WESTERN_HARBOUR', short: '西隧', full: '西區海底隧道', corridor: '過海三隧', lat: 22.2962, lng: 114.1502, axis: 195 },
-    { id: 'EASTERN_HARBOUR', short: '東隧', full: '東區海底隧道', corridor: '過海三隧', lat: 22.2966, lng: 114.2228, axis: 190 },
-    { id: 'LION_ROCK', short: '獅隧', full: '獅子山隧道', corridor: '九龍 ↔ 新界', lat: 22.3563, lng: 114.1757, axis: 195 },
-    { id: 'TATES_CAIRN', short: '大老山', full: '大老山隧道', corridor: '九龍 ↔ 新界', lat: 22.3627, lng: 114.2122, axis: 170 },
-    { id: 'EAGLES_NEST', short: '尖山/青沙', full: '尖山隧道 (青沙公路)', corridor: '九龍 ↔ 新界', lat: 22.3561, lng: 114.1558, axis: 200 },
-    { id: 'SHING_MUN', short: '城門', full: '城門隧道', corridor: '九龍 ↔ 新界', lat: 22.3755, lng: 114.1518, axis: 90 },
-    { id: 'TKO_TUNNEL', short: '將軍澳', full: '將軍澳隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.3170, lng: 114.2484, axis: 105 },
-    { id: 'TKO_LAM_TIN', short: '將藍', full: '將軍澳－藍田隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.3016, lng: 114.2469, axis: 115 },
-    { id: 'ABERDEEN', short: '香港仔', full: '香港仔隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.2572, lng: 114.1795, axis: 185 },
-    { id: 'TAI_LAM', short: '大欖', full: '大欖隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.4048, lng: 114.0604, axis: 190 }
+    // Exact Google road-graph dual-tube coordinates: [dirA (SB or EB), dirB (NB or WB)], mode: 'NS' | 'EW'
+    { id: 'CROSS_HARBOUR', short: '紅隧', full: '紅磡海底隧道', corridor: '過海三隧', lat: 22.2940, lng: 114.1816, mode: 'NS', axis: 175, a: { lat: 22.29396, lng: 114.18167 }, b: { lat: 22.29406, lng: 114.18158 } },
+    { id: 'WESTERN_HARBOUR', short: '西隧', full: '西區海底隧道', corridor: '過海三隧', lat: 22.2962, lng: 114.1522, mode: 'NS', axis: 195, a: { lat: 22.29567, lng: 114.15172 }, b: { lat: 22.29686, lng: 114.15264 } },
+    { id: 'EASTERN_HARBOUR', short: '東隧', full: '東區海底隧道', corridor: '過海三隧', lat: 22.2959, lng: 114.2242, mode: 'NS', axis: 190, a: { lat: 22.29615, lng: 114.22487 }, b: { lat: 22.29556, lng: 114.22348 } },
+    { id: 'LION_ROCK', short: '獅隧', full: '獅子山隧道', corridor: '九龍 ↔ 新界', lat: 22.3564, lng: 114.1733, mode: 'NS', axis: 195, a: { lat: 22.35635, lng: 114.17361 }, b: { lat: 22.35637, lng: 114.17293 } },
+    { id: 'TATES_CAIRN', short: '大老山', full: '大老山隧道', corridor: '九龍 ↔ 新界', lat: 22.3619, lng: 114.2112, mode: 'NS', axis: 170, a: { lat: 22.36188, lng: 114.21143 }, b: { lat: 22.36184, lng: 114.21103 } },
+    { id: 'EAGLES_NEST', short: '尖山/青沙', full: '尖山隧道 (青沙公路)', corridor: '九龍 ↔ 新界', lat: 22.3564, lng: 114.1589, mode: 'NS', axis: 200, a: { lat: 22.35640, lng: 114.15893 }, b: { lat: 22.35640, lng: 114.15893 } },
+    { id: 'SHING_MUN', short: '城門', full: '城門隧道', corridor: '九龍 ↔ 新界', lat: 22.3767, lng: 114.1521, mode: 'EW', axis: 90, a: { lat: 22.37691, lng: 114.15211 }, b: { lat: 22.37657, lng: 114.15203 } },
+    { id: 'TKO_TUNNEL', short: '將軍澳', full: '將軍澳隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.3202, lng: 114.2480, mode: 'EW', axis: 105, a: { lat: 22.32040, lng: 114.24807 }, b: { lat: 22.32003, lng: 114.24797 } },
+    { id: 'TKO_LAM_TIN', short: '將藍', full: '將軍澳－藍田隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.3017, lng: 114.2464, mode: 'EW', axis: 115, a: { lat: 22.30170, lng: 114.24650 }, b: { lat: 22.30163, lng: 114.24625 } },
+    { id: 'ABERDEEN', short: '香港仔', full: '香港仔隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.2576, lng: 114.1801, mode: 'NS', axis: 185, a: { lat: 22.25775, lng: 114.18033 }, b: { lat: 22.25744, lng: 114.17992 } },
+    { id: 'TAI_LAM', short: '大欖', full: '大欖隧道', corridor: '將軍澳 / 港島南 / 大欖', lat: 22.4041, lng: 114.0599, mode: 'NS', axis: 190, a: { lat: 22.40419, lng: 114.06008 }, b: { lat: 22.40398, lng: 114.05965 } }
   ];
 
   const HAZARD_META = {
@@ -384,13 +385,12 @@ window.ViceApi = (() => {
     return { lat, lng };
   }
 
-  function directionalTunnelHeading(tunnel, origin, dest) {
-    const travel = bearingDegrees(origin, dest);
-    const a = tunnel.axis ?? 180;
-    const b = (a + 180) % 360;
-    const diffA = Math.abs((((travel - a) + 540) % 360) - 180);
-    const diffB = Math.abs((((travel - b) + 540) % 360) - 180);
-    return diffA <= diffB ? a : b;
+  function resolveTunnelTube(tunnel, origin, dest) {
+    // Pick exact one-way tube by NS/EW travel direction (100% immune to diagonal trips & U-turns!)
+    const useA = tunnel.mode === 'EW' ? (origin.lng <= dest.lng) : (origin.lat >= dest.lat);
+    const pt = useA ? (tunnel.a || { lat: tunnel.lat, lng: tunnel.lng }) : (tunnel.b || { lat: tunnel.lat, lng: tunnel.lng });
+    const heading = useA ? (tunnel.axis ?? 180) : (((tunnel.axis ?? 180) + 180) % 360);
+    return { lat: pt.lat, lng: pt.lng, heading };
   }
 
   async function callRoutesApiV2(origin, dest, mode, settings, viaTunnel, useOptimalTraffic) {
@@ -403,11 +403,12 @@ window.ViceApi = (() => {
       units: settings.distanceUnit === 'IMPERIAL' ? 'IMPERIAL' : 'METRIC'
     };
     if (viaTunnel && mode !== 'WALK') {
+      const tube = resolveTunnelTube(viaTunnel, origin, dest);
       body.intermediates = [{
         via: true,
         location: {
-          latLng: { latitude: viaTunnel.lat, longitude: viaTunnel.lng },
-          heading: directionalTunnelHeading(viaTunnel, origin, dest)
+          latLng: { latitude: tube.lat, longitude: tube.lng },
+          heading: tube.heading
         }
       }];
     }
@@ -463,7 +464,8 @@ window.ViceApi = (() => {
       fields: ['path', 'distanceMeters', 'durationMillis', 'legs', 'speedPaths']
     };
     if (viaTunnel && mode !== 'WALK') {
-      req.intermediates = [{ location: { lat: viaTunnel.lat, lng: viaTunnel.lng }, via: true }];
+      const tube = resolveTunnelTube(viaTunnel, origin, dest);
+      req.intermediates = [{ location: { lat: tube.lat, lng: tube.lng }, via: true }];
     }
     const { routes } = await Route.computeRoutes(req);
     const r = routes?.[0];
@@ -529,7 +531,8 @@ window.ViceApi = (() => {
         avoidFerries: !!settings.avoidFerries
       };
       if (viaTunnel && mode !== 'WALK') {
-        req.waypoints = [{ location: new google.maps.LatLng(viaTunnel.lat, viaTunnel.lng), stopover: false }];
+        const tube = resolveTunnelTube(viaTunnel, origin, dest);
+        req.waypoints = [{ location: new google.maps.LatLng(tube.lat, tube.lng), stopover: false }];
       }
       svc.route(req, (result, status) => {
         if (status !== 'OK' || !result?.routes?.[0]) {
