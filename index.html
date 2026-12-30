@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VICE NAV VI" />
+  <meta name="theme-color" content="#101319" />
+  <title>VICE NAV VI — GTA 6 Map &amp; GPS</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="map"></div>
+  <div class="top-scrim"></div>
+
+  <!-- Soft Blurred Screen-Edge Lights (Red/Blue Strobe OR Steady Amber Jam Glow) -->
+  <div id="edge-glow-layer" class="edge-glow-layer">
+    <div class="edge-left"></div>
+    <div class="edge-right"></div>
+  </div>
+
+  <!-- Top HUD (Search / Dedicated Nav Turn Banner + Lanes + Signals + Hazard Bar) -->
+  <div id="top-hud" class="top-hud"></div>
+
+  <!-- Left Slide-Out 10-Tab GTA 6 Index Rail -->
+  <div id="index-rail" class="index-rail glass"></div>
+
+  <!-- Right Floating Tactical Controls -->
+  <div id="right-rail" class="right-rail"></div>
+
+  <!-- Bottom HUD Dock (Recenter Pill / Place Details / Route Preview / Drive Telemetry) -->
+  <div id="bottom-dock" class="bottom-dock"></div>
+
+  <!-- Status Toast -->
+  <div id="toast-banner" class="toast-banner glass"></div>
+
+  <!-- Modal Containers -->
+  <div id="modal-layers" class="modal-backdrop"></div>
+  <div id="modal-settings" class="modal-backdrop"></div>
+  <div id="modal-tunnels" class="modal-backdrop"></div>
+  <div id="modal-cctv" class="modal-backdrop"></div>
+  <div id="modal-hazard" class="modal-backdrop"></div>
+  <div id="modal-save" class="modal-backdrop center"></div>
+
+  <!-- Fullscreen 360° Interactive Street View -->
+  <div id="streetview-overlay" class="streetview-overlay">
+    <div id="streetview-pano"></div>
+    <div id="streetview-ui"></div>
+  </div>
+
+  <script src="./hk-cctv.js"></script>
+  <script src="./icons.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
