@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.2.2';
+  const APP_VERSION = '2.3';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -277,25 +277,88 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 60 FPS Smooth Interpolation Loop (Zero Stepping!) + Congestion Pulse
+  // 60 FPS Velocity Dead-Reckoning + Route-Aligned Glide Loop (ZERO Stepping!)
+  // Continuously glides at real road velocity between 1-sec GPS pings!
   // ---------------------------------------------------------------------------
   let lastFrameMs = 0;
   let lastMarkerBearing = -999;
+  let lastGpsFixPos = { ...state.userLocation };
+  let lastGpsFixMs = 0;
+  let gpsVelLat = 0;
+  let gpsVelLng = 0;
+  let offRouteStrikeCount = 0;
+  let lastRerouteMs = 0;
+  let lastSyncedPolyIdx = 0;
+
+  function distanceToSegmentMeters(p, a, b) {
+    const cosLat = Math.cos(((a.lat + b.lat) * 0.5) * Math.PI / 180);
+    const dx = (b.lng - a.lng) * cosLat;
+    const dy = b.lat - a.lat;
+    const lenSq = dx * dx + dy * dy;
+    const t = lenSq > 1e-14 ? Math.max(0, Math.min(1, (((p.lng - a.lng) * cosLat * dx + (p.lat - a.lat) * dy) / lenSq))) : 0;
+    const proj = { lat: a.lat + t * (b.lat - a.lat), lng: a.lng + t * (b.lng - a.lng) };
+    return { dist: Api.distanceMeters(p, proj), proj };
+  }
 
   function smoothLoop(nowMs) {
     const dt = lastFrameMs ? Math.min(0.1, Math.max(0.001, (nowMs - lastFrameMs) / 1000)) : 0.016;
     lastFrameMs = nowMs;
 
-    // 1. Smoothly interpolate player position
-    const targetPos = state.userLocation;
-    const dist = Api.distanceMeters(state.displayLocation, targetPos);
-    if (dist > 350) {
-      state.displayLocation = { ...targetPos };
-    } else if (dist > 0.04) {
-      const a = Math.min(1, 1 - Math.exp(-4.8 * dt));
+    // 1. Track GPS fix velocity for dead-reckoning glide between 1s GPS pings
+    const rawFix = state.userLocation;
+    if (rawFix.lat !== lastGpsFixPos.lat || rawFix.lng !== lastGpsFixPos.lng) {
+      const jump = Api.distanceMeters(lastGpsFixPos, rawFix);
+      const dtFix = lastGpsFixMs ? Math.max(0.2, Math.min(3.0, (nowMs - lastGpsFixMs) / 1000)) : 1.0;
+      if (jump >= 0.4 && jump <= 250) {
+        const newVLat = (rawFix.lat - lastGpsFixPos.lat) / dtFix;
+        const newVLng = (rawFix.lng - lastGpsFixPos.lng) / dtFix;
+        gpsVelLat = gpsVelLat * 0.35 + newVLat * 0.65;
+        gpsVelLng = gpsVelLng * 0.35 + newVLng * 0.65;
+      } else if (jump > 250) {
+        gpsVelLat = 0;
+        gpsVelLng = 0;
+        state.displayLocation = { ...rawFix };
+      } else {
+        gpsVelLat *= 0.3;
+        gpsVelLng *= 0.3;
+      }
+      lastGpsFixPos = { ...rawFix };
+      lastGpsFixMs = nowMs;
+    }
+
+    const sinceFix = lastGpsFixMs ? Math.max(0, Math.min(2.2, (nowMs - lastGpsFixMs) / 1000)) : 0;
+    const spdMs = (state.speedKmh || 0) / 3.6;
+    let desiredPos = { ...lastGpsFixPos };
+    if (sinceFix <= 2.0 && (spdMs >= 1.1 || Math.hypot(gpsVelLat, gpsVelLng) > 4e-6)) {
+      const decay = sinceFix > 1.3 ? Math.max(0, 1 - (sinceFix - 1.3) / 0.9) : 1.0;
+      desiredPos = {
+        lat: lastGpsFixPos.lat + gpsVelLat * sinceFix * decay,
+        lng: lastGpsFixPos.lng + gpsVelLng * sinceFix * decay
+      };
+    }
+
+    // Gentle route-alignment during navigation so chevron glides smoothly along pink highway
+    const poly = state.activeRoute?.polylinePoints;
+    if (poly && poly.length >= 2) {
+      const baseIdx = Math.max(0, Math.min(state.traversedPolyIdx, poly.length - 2));
+      const winStart = Math.max(0, baseIdx - 2);
+      const winEnd = Math.min(poly.length - 2, baseIdx + 8);
+      let bestD = Infinity, bestProj = desiredPos;
+      for (let i = winStart; i <= winEnd; i++) {
+        const res = distanceToSegmentMeters(desiredPos, poly[i], poly[i + 1]);
+        if (res.dist < bestD) { bestD = res.dist; bestProj = res.proj; }
+      }
+      if (bestD <= 22) desiredPos = bestProj;
+    }
+
+    const distErr = Api.distanceMeters(state.displayLocation, desiredPos);
+    if (distErr > 350) {
+      state.displayLocation = { ...desiredPos };
+    } else if (distErr > 0.02) {
+      const a = Math.min(1, 1 - Math.exp(-3.4 * dt));
       state.displayLocation = {
-        lat: state.displayLocation.lat + (targetPos.lat - state.displayLocation.lat) * a,
-        lng: state.displayLocation.lng + (targetPos.lng - state.displayLocation.lng) * a
+        lat: state.displayLocation.lat + (desiredPos.lat - state.displayLocation.lat) * a,
+        lng: state.displayLocation.lng + (desiredPos.lng - state.displayLocation.lng) * a
       };
     }
 
@@ -304,7 +367,7 @@
     if (diff > 180) diff -= 360;
     if (diff < -180) diff += 360;
     if (Math.abs(diff) > 0.05) {
-      const ab = Math.min(1, 1 - Math.exp(-9.5 * dt));
+      const ab = Math.min(1, 1 - Math.exp(-7.5 * dt));
       state.displayBearing = (state.displayBearing + diff * ab + 360) % 360;
     }
 
@@ -996,21 +1059,60 @@
     for (let i = idx + 1; i < route.steps.length; i++) rem += route.steps[i].distanceMeters;
     const eta = route.totalDistanceMeters > 0 ? Math.round((rem / route.totalDistanceMeters) * route.totalDurationSeconds) : 0;
 
-    let closest = state.traversedPolyIdx;
+    let closest = Math.max(0, Math.min(state.traversedPolyIdx, Math.max(0, route.polylinePoints.length - 1)));
     let minD = Infinity;
-    const end = Math.min(route.polylinePoints.length, closest + 25);
-    for (let i = closest; i < end; i++) {
-      const d = Api.distanceMeters(pos, route.polylinePoints[i]);
-      if (d < minD) { minD = d; closest = i; }
+    if (route.polylinePoints.length >= 2) {
+      const winStart = Math.max(0, closest - 6);
+      const winEnd = Math.min(route.polylinePoints.length - 2, closest + 32);
+      for (let i = winStart; i <= winEnd; i++) {
+        const res = distanceToSegmentMeters(pos, route.polylinePoints[i], route.polylinePoints[i + 1]);
+        if (res.dist < minD) { minD = res.dist; closest = i; }
+      }
+      // Scan full polyline before declaring off-route
+      if (minD > 40) {
+        for (let i = 0; i < route.polylinePoints.length - 1; i++) {
+          const res = distanceToSegmentMeters(pos, route.polylinePoints[i], route.polylinePoints[i + 1]);
+          if (res.dist < minD) { minD = res.dist; closest = i; }
+        }
+      }
     }
-    const polyMoved = closest !== state.traversedPolyIdx;
+
+    // Auto Off-Route Rerouting: > 48m driving / > 35m walking for 2 consecutive GPS ticks (8s cooldown)
+    const canAutoReroute = !state.isSimulating && !state.isRouting && !state.isRoutePreviewMode && isDedicatedNav() && route.polylinePoints.length >= 2;
+    if (canAutoReroute) {
+      const offThreshold = route.travelMode === 'WALK' ? 35 : 48;
+      const nowMs = Date.now();
+      if (minD > offThreshold) {
+        offRouteStrikeCount++;
+        if (offRouteStrikeCount >= 2 && (nowMs - lastRerouteMs) >= 8000) {
+          offRouteStrikeCount = 0;
+          lastRerouteMs = nowMs;
+          const phrase = state.settings.voiceLanguage === 'ENGLISH' ? 'Off route, recalculating.' : '已偏離航道，正在為你重新規劃路線。';
+          Api.speak(phrase, state.settings, `reroute_${nowMs}`);
+          showToast('已偏離航道 · 自動重新規劃路線中...');
+          const keepTunnel = (route.viaTunnel && Api.distanceMeters(pos, { lat: route.viaTunnel.lat, lng: route.viaTunnel.lng }) > 420) ? route.viaTunnel : null;
+          computeRoute(
+            { title: route.destinationName, position: route.destinationPosition },
+            route.travelMode,
+            keepTunnel,
+            false
+          );
+          return;
+        }
+      } else {
+        offRouteStrikeCount = 0;
+      }
+    }
+
     state.currentStepIndex = idx;
     state.distToNextTurn = distEnd;
     state.remainingDist = rem;
     state.remainingDur = eta;
     state.traversedPolyIdx = closest;
 
-    if (polyMoved) {
+    // Throttle polyline recreation to every >= 3 vertices (~25m) to keep 60fps silky on iPhone!
+    if (Math.abs(closest - lastSyncedPolyIdx) >= 3) {
+      lastSyncedPolyIdx = closest;
       syncRoutePolylines();
       syncSignalMarkers();
     }
