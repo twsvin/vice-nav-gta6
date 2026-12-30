@@ -4,7 +4,7 @@
 // OSM Traffic Lights, soft blurred Red/Blue strobe & steady Amber Jam glow, custom-named Waypoint favorites!
 
 (() => {
-  const APP_VERSION = '2.2.1';
+  const APP_VERSION = '2.2.2';
   const Api = window.ViceApi;
   const Icons = window.Gta6Icons;
 
@@ -400,10 +400,16 @@
     );
   }
 
-  async function requestIosCompassPermissionIfNeeded() {
+  let compassPermissionAsked = false;
+  async function requestIosCompassPermissionIfNeeded(force = false) {
+    if (state.compassPermissionGranted || (compassPermissionAsked && !force)) return;
+    compassPermissionAsked = true;
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try {
-        const res = await DeviceOrientationEvent.requestPermission();
+        const res = await Promise.race([
+          DeviceOrientationEvent.requestPermission(),
+          new Promise(resolve => setTimeout(() => resolve('timeout'), 1500))
+        ]);
         if (res === 'granted') {
           state.compassPermissionGranted = true;
           attachCompassListener();
@@ -796,10 +802,15 @@
       state.suggestedTunnels = Api.detectSuggestedTunnels(state.userLocation, blip.position);
       state.selectedTunnel = null;
       state.isLoadingDetail = false;
+      if (map && blip.position) {
+        map.panTo(blip.position);
+        if ((map.getZoom() || 15) < 15.6) map.setZoom(16.0);
+      }
       syncAllMapLayers();
       renderBottomDock();
-    } catch {
+    } catch (err) {
       state.isLoadingDetail = false;
+      showToast(err?.message || '無法載入地點詳情');
       renderBottomDock();
     }
   }
@@ -818,13 +829,19 @@
   }
 
   async function computeRoute(destBlip, mode, viaTunnel, previewOnly) {
+    if (!destBlip || !destBlip.position) {
+      showToast('請先選擇目的地');
+      return;
+    }
     stopSim();
-    await requestIosCompassPermissionIfNeeded();
+    // NEVER await compass permission before routing (can hang in iOS standalone WebClip!)
+    requestIosCompassPermissionIfNeeded().catch(() => {});
     state.isRouting = true;
     state.suggestedTunnels = Api.detectSuggestedTunnels(state.userLocation, destBlip.position);
     renderBottomDock();
     try {
-      const route = await Api.fetchDirections(state.userLocation, destBlip.position, destBlip.title, state.settings, mode, mode === 'WALK' ? null : viaTunnel);
+      const origin = state.userLocation || state.displayLocation;
+      const route = await Api.fetchDirections(origin, destBlip.position, destBlip.title || 'DESTINATION', state.settings, mode, mode === 'WALK' ? null : viaTunnel);
       const autoJams = route.trafficSegments
         .filter(s => s.level === 'TRAFFIC_JAM')
         .map((s, idx) => ({
@@ -1611,8 +1628,8 @@
 
           <!-- Route Preview + Start GPS -->
           <div class="row-gap">
-            <button id="btn-preview-route" class="cta-outline" style="flex:0.92">${state.isRouting ? '計算中...' : '整條路線預覽'}</button>
-            <button id="btn-start-gps" class="cta-pink" style="flex:1.08">${state.isRouting ? '規劃中...' : '▲ 開始導航'}</button>
+            <button type="button" id="btn-preview-route" class="cta-outline" style="flex:0.92">${state.isRouting ? '計算中...' : '整條路線預覽'}</button>
+            <button type="button" id="btn-start-gps" class="cta-pink" style="flex:1.08">${state.isRouting ? '規劃中...' : '▲ 開始導航'}</button>
           </div>
 
           <!-- Smart Tunnel Picker -->
