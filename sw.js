@@ -56,6 +56,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // Always live-fetch Google Maps, Places, Routes, CCTV
   if (
     url.pathname.endsWith('/version.json') ||
+    url.pathname.endsWith('/install.html') ||
     url.pathname.endsWith('/') ||
     url.pathname.endsWith('/index.html') ||
     url.pathname.endsWith('.js') ||

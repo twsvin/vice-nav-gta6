@@ -1048,7 +1048,7 @@
 			<key>Label</key>
 			<string>VICE NAV VI</string>
 			<key>PayloadDescription</key>
-			<string>安裝 VICE NAV VI (GTA 6 地圖導航 v2.0) 全螢幕應用程式</string>
+			<string>安裝 VICE NAV VI (GTA 6 地圖導航) 全螢幕應用程式</string>
 			<key>PayloadDisplayName</key>
 			<string>VICE NAV VI</string>
 			<key>PayloadIdentifier</key>
@@ -1068,9 +1068,9 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>直接安裝 VICE NAV VI (v2.0) 到 iPhone 主畫面，免經 Safari 手動加入，永久免重簽。</string>
+	<string>直接安裝 VICE NAV VI 到 iPhone 主畫面，免經 Safari 手動加入，永久免重簽並支援 App 內自動更新。</string>
 	<key>PayloadDisplayName</key>
-	<string>VICE NAV VI (GTA 6 GPS v2.0)</string>
+	<string>VICE NAV VI (GTA 6 GPS)</string>
 	<key>PayloadIdentifier</key>
 	<string>com.vicenav.gta6.profile</string>
 	<key>PayloadOrganization</key>
